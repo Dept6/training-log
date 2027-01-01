@@ -12,4 +12,4 @@ for(const n of [180,192,512]){
   writeFileSync(`public/icon-${n}.png`,Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',h),chunk('IDAT',deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]));
 }
 copyFileSync('node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2','public/dmsans.woff2');
-for(const f of ['index.html','local.js','manifest.webmanifest','sw.js'])copyFileSync(f,'public/'+f);
+for(const f of ['index.html','local.js','manifest.webmanifest','sw.js','newsreader.woff2','sky-night.webp','sky-dawn.webp','sky-day.webp','sky-dusk.webp'])copyFileSync(f,'public/'+f);
