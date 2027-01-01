@@ -4,7 +4,7 @@ import {mkdirSync,writeFileSync,copyFileSync} from 'node:fs';
 mkdirSync('public',{recursive:true});
 const chunk=(t,d)=>{const b=Buffer.concat([Buffer.from(t),d]),l=Buffer.alloc(4),c=Buffer.alloc(4);l.writeUInt32BE(d.length);c.writeUInt32BE(crc32(b));return Buffer.concat([l,b,c])};
 // x, y, w, h as fractions of the icon, then colour
-const R=[[.2,.46,.6,.08,[23,23,23]],[.24,.33,.1,.34,[23,23,23]],[.66,.33,.1,.34,[214,79,56]],[.17,.4,.07,.2,[23,23,23]],[.76,.4,.07,.2,[214,79,56]]];
+const R=[[.2,.46,.6,.08,[23,23,23]],[.24,.33,.1,.34,[23,23,23]],[.66,.33,.1,.34,[0,120,240]],[.17,.4,.07,.2,[23,23,23]],[.76,.4,.07,.2,[0,120,240]]];
 for(const n of [180,192,512]){
   const raw=Buffer.alloc(n*(n*3+1));
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){let c=[236,236,235];for(const r of R)if(x>=r[0]*n&&x<(r[0]+r[2])*n&&y>=r[1]*n&&y<(r[1]+r[3])*n)c=r[4];raw.set(c,y*(n*3+1)+1+x*3)}
