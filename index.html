@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Training log</title>
+<meta name="claude:search" content="A personal training schedule and goal tracker. Shows booked Pilates and gym classes from Google Calendar by week and month, alongside planned sessions that can be moved, running distance, and goals for body weight, strength, consistency and a race. A pale grey home screen of rounded cards with black day circles and a coral accent. Also called a workout planner, class schedule or running mileage tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Training">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#ececeb">
+<style>
+@font-face{font-family:"DM Sans";src:url(dmsans.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+:root{--bg:#ececeb;--card:#f8f8f7;--ink:#171717;--soft:#62605d;--line:#deddda;--fill:#e3e2e0;--hot:#d64f38;--hotink:#b93c26;--pilates:#171717;--gym:#8f8c88;--run:#d64f38}
+*{box-sizing:border-box;min-width:0}
+body{color-scheme:light;margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "DM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,p{margin:0}h1{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.1}h2{font-size:20px;font-weight:650;letter-spacing:-.02em;line-height:1.2}
+.big{font-weight:650;letter-spacing:-.045em;line-height:1;font-size:44px}.big small{font-size:18px;font-weight:450;letter-spacing:0;margin-left:5px}
+.cap{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--soft);font-weight:550}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;min-height:44px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.wrap{max-width:560px;margin:0 auto;padding-inline:16px}.soft{color:var(--soft)}
+.solid{background:var(--ink);color:#fff;font-weight:600;border-radius:30px;padding:0 22px;min-height:50px}
+.line{background:var(--fill);border-radius:30px;padding:0 16px;font-weight:600;min-height:50px;display:grid;place-items:center;text-decoration:none;color:inherit}
+.pilates{background:var(--pilates)}.gym{background:var(--gym)}.run{background:var(--run)}
+.hold{background:transparent!important;border:2px dashed var(--soft)!important}
+.plan{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.72) 0 3px,transparent 3px 7px)}
+.card{background:var(--card);border-radius:24px;padding:18px;box-shadow:0 1px 0 #fff inset}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:calc(env(safe-area-inset-top) + 18px) 0 14px}.top p{margin-top:4px;color:var(--soft)}
+.step{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}.step div{display:flex;gap:8px}.step button{width:44px;border-radius:50%;background:var(--fill);display:grid;place-items:center}.step .now{width:auto;border-radius:22px;padding:0 16px;font-weight:600;font-size:15px}
+.step svg{width:18px;height:18px}svg.ic{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sw{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.sw div{display:flex;width:100%;background:var(--fill);border-radius:24px;padding:3px}.sw div a{flex:1;min-height:44px;display:grid;place-items:center;border-radius:22px;text-decoration:none;color:var(--soft);font-weight:600;font-size:15px}.sw div a[aria-current]{background:var(--card);color:var(--ink)}
+.rnd{width:44px;height:44px;border-radius:50%;background:var(--fill);display:grid;place-items:center;color:inherit}.rnd svg{width:20px;height:20px}
+.tog{display:flex;justify-content:space-between;align-items:center;width:100%;font-size:20px;font-weight:650;text-align:left}.tog span{width:56px;height:34px;border-radius:17px;background:#9b9894;padding:3px;flex:none}.tog span::after{content:"";display:block;width:28px;height:28px;border-radius:50%;background:#fff;transition:translate .2s}.tog[aria-checked=true] span{background:var(--hot)}.tog[aria-checked=true] span::after{translate:22px 0}
+.rtop{display:flex;justify-content:space-between;align-items:center;margin-top:-8px}.rtop button{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.cardlink{text-decoration:none;color:inherit}
+.circ{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;margin:16px -4px 0;font-size:13px;color:var(--soft)}
+.circ button{display:block;width:100%;min-height:72px}.circ b{display:grid;place-items:center;width:44px;height:44px;max-width:calc(100% - 4px);aspect-ratio:1;margin:6px auto 0;border-radius:50%;background:var(--fill);font-weight:550;font-size:15px;color:var(--soft)}
+.circ .booked b{background:transparent;box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink)}.circ .did b{background:var(--ink);color:#fff}.circ .today b{background:var(--hot);color:#fff;box-shadow:none;font-weight:700}
+main{padding-block:2px calc(env(safe-area-inset-bottom) + 130px);display:grid;gap:10px}
+.sess{display:grid;grid-template-columns:minmax(0,1fr) 156px;gap:14px}.sess .big{margin:10px 0 10px}.sess p:not(.big){font-size:15px}
+.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;border-left:1px solid var(--line);padding-left:14px;text-align:center;font-size:12px;font-weight:650}
+.bars div{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:96px;border-radius:6px;background:var(--fill);overflow:hidden;margin-bottom:6px}.bars i{display:block;border-radius:6px;height:30px;flex:0 1 30px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pair .card{display:flex;flex-direction:column}
+.gauge{position:relative;width:128px;max-width:100%;margin:8px auto 2px}.gauge svg{width:100%;height:auto;margin:0}.gauge b{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;letter-spacing:-.03em}
+.mini{display:grid;gap:16px;margin:14px 0 auto;font-size:14px}.mini p{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}.mini .track{height:5px;margin:7px 0 0}
+.day{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;border-top:1px solid var(--line);padding:5px 0;scroll-margin-top:16px}.list>.day:first-of-type{border:0}
+.day>header{padding-top:10px;font-weight:650;font-size:15px;white-space:nowrap}.day>header small{display:block;font-size:13px;font-weight:400;color:var(--soft)}.day.today>header{color:var(--hotink)}
+.daysv{display:block;padding-block:0 calc(env(safe-area-inset-bottom) + 110px);color:#2e2d2c;background:var(--b6)}
+:root{--b0:#e2e2e1;--b1:#d8d8d7;--b2:#cecdcc;--b3:#c4c3c2;--b4:#bab9b8;--b5:#b1b0ae;--b6:#a8a7a5}
+.band>.wrap{padding-inline:28px}.band h2{margin:0}.band h2 button{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;min-height:84px;font-size:30px;font-weight:800;letter-spacing:-.01em;text-transform:uppercase}.band h2 span{font-size:15px;font-weight:600;letter-spacing:0;text-transform:none}.band.open h2 button{min-height:0;padding-top:26px}.band.now h2{color:#b0361f}
+.band .in{padding:2px 0 24px}.tl{margin:10px 0 4px}
+.tk{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;font-size:18px}.tk button{min-height:44px;text-align:left;overflow-wrap:anywhere;padding:5px 0;line-height:1.3}.tk em{font-style:normal;font-size:15px;padding-left:10px}
+.bx{display:flex;align-items:center}.bx span{width:22px;height:22px;border-radius:4px;border:2px solid #2e2d2c;display:grid;place-items:center;color:transparent}.bx svg{width:15px;height:15px;stroke-width:3}.bx[aria-pressed=true] span{background:var(--hot);border-color:var(--hot);color:#fff}.bx[disabled] span{border-style:dashed;opacity:.6}.tk.ok>button:nth-child(2){text-decoration:line-through;text-decoration-color:#b0361f}
+.band form{display:flex;gap:8px;align-items:center}.band input{background:none;border:0;border-bottom:2px solid rgba(46,45,44,.35);border-radius:0;padding:8px 0;margin:0;font-size:18px}.band input::placeholder{color:#4d4b49}.band form button{font-weight:700;padding:0 6px}
+.steps2{border-left:3px solid var(--fill);margin-top:14px;padding-left:14px;display:grid;gap:9px}.steps2 b{display:block;font-weight:600}.steps2 span{color:var(--soft);font-size:15px}
+.nextrun .big{margin:10px 0 6px}.nextrun p:not(.big){font-size:16px}.nextrun .solid,.nextrun .line{width:100%;margin-top:12px}
+.wkrow{display:grid;grid-template-columns:58px minmax(0,1fr) 122px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px}.wkrow i{display:block;height:8px;border-radius:5px;background:var(--ink);min-width:4px}.wkrow.cur i{background:var(--hot)}.wkrow.cur b{color:var(--hotink)}.wkrow span{color:var(--soft);font-size:14px;text-align:right}
+.guide{min-height:100dvh;background:var(--ink);color:#fff;padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column}.guide .cap{color:#b9b6b2}.guide .clock{font-size:min(27vw,128px);font-weight:700;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums;margin:auto 0 12px}.guide h1{font-size:36px}.guide p{font-size:19px;margin-top:8px;color:#d9d7d4}.guide .btns{margin-top:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:24px}.guide .solid{background:var(--hot);color:#fff}.guide .line{background:#353433;color:#fff}.guide.work{background:#a93a25}.guide.work .cap,.guide.work p{color:#fff}.guide.work .solid{background:#fff;color:var(--ink)}.guide.work .line{background:rgba(0,0,0,.3)}
+.usual [aria-pressed=true]{background:var(--ink);color:#fff}
+.usual{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.usual button{background:var(--fill);border-radius:22px;padding:4px 14px;font-size:15px;font-weight:550;text-align:left}
+.rx{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
+.tick{width:44px;display:grid;place-items:center;margin-right:-7px}.tick span{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px #9b9894;display:grid;place-items:center;color:transparent}.tick svg{width:16px;height:16px;stroke-width:2.6}.tick[aria-pressed=true] span{background:var(--ink);box-shadow:none;color:#fff}
+.free{display:flex;justify-content:space-between;align-items:center}.addd{font-weight:600;font-size:15px;color:var(--hotink);padding:0 2px;min-width:52px;text-align:right}.day .addd.low{display:block;text-align:left}
+.none{padding:11px 0;color:var(--soft)}
+.it{display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:12px;width:100%;text-align:start;padding:9px 0}.it i{border-radius:4px;min-height:38px}.it b{display:block;font-weight:600}.it span{display:block;font-size:14px;color:var(--soft)}.it em{font-style:normal;font-weight:600;white-space:nowrap}.it.past b,.it.past em{color:var(--soft)}
+.note{background:var(--card);border-radius:24px;padding:18px}.note button{margin-top:12px}
+.grid,.wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.wd{text-align:center;font-size:13px;color:var(--soft);margin-bottom:4px}
+.grid button{min-height:58px;display:flex;flex-direction:column;align-items:center;padding-top:4px;font-weight:550;font-size:15px}.grid .out{opacity:.4}.grid span{width:36px;line-height:36px;border-radius:50%}.grid [aria-pressed=true] span{background:var(--ink);color:#fff}.grid .today span{background:var(--hot)!important;color:#fff}.grid .today[aria-pressed=true] span{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.pips{display:flex;gap:3px;height:8px;margin-top:4px}.pips i{width:8px;height:8px;border-radius:50%}.pips .hold{border-width:1.5px!important}.pips .plan{background-image:linear-gradient(135deg,transparent 50%,rgba(255,255,255,.75) 50%)}
+.key{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:var(--soft)}.key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.tot b{display:block;font-size:30px;margin:10px 0 2px}
+.weeks{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;margin-top:16px;text-align:center;font-size:12px;font-weight:600}.weeks div{display:flex;flex-direction:column}.weeks span{display:flex;align-items:flex-end;height:130px;border-radius:8px;background:var(--fill);overflow:hidden;margin-top:5px}.weeks i{display:block;width:100%;border-radius:8px}.weeks small{font-size:12px;font-weight:400;color:var(--soft);padding-top:6px;white-space:nowrap}
+.goal>header{display:flex;justify-content:space-between;align-items:center;gap:12px}.goal>header button,.tx{font-weight:600;color:var(--hotink);font-size:15px}.goal .big{margin:8px 0 10px}
+.track{height:8px;border-radius:5px;background:var(--fill);overflow:hidden;margin:14px 0 10px}.track i{display:block;height:100%;border-radius:5px}
+.lift{padding:10px 0 0}.lift p{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.wk{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-top:14px}.wk span{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:var(--fill);font-weight:600;font-size:15px}.wk .hit{background:var(--ink);color:#fff}
+.goal .line,.goal .solid{width:100%;margin-top:14px}.goal svg{display:block;width:100%;height:150px;margin-top:10px}.goal svg text{font-size:13px;fill:var(--soft)}.goal svg .v{fill:var(--ink);font-weight:700}
+.move{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}.move button{font-size:13px;color:var(--soft)}.move b{display:grid;place-items:center;width:42px;max-width:100%;aspect-ratio:1;margin:4px auto 0;border-radius:50%;background:var(--fill);color:var(--ink);font-size:16px;font-weight:600}.move [aria-pressed=true] b{background:var(--hot);color:#fff}
+.rec{background:var(--ink);color:#fff}.rec .cap{color:#b9b6b2}.rec .big{margin:10px 0 8px}.rec .solid,.rec .line{width:100%;margin-top:12px}.rec .solid{background:#fff;color:var(--ink)}.rec .line{background:#353433;color:#fff}.rec .dots{display:flex;gap:6px;margin:12px 0 4px}.rec .dots span{flex:1;max-width:44px;aspect-ratio:1;border-radius:50%;background:#353433;display:grid;place-items:center;font-weight:650;font-size:15px}.rec .dots .lo{background:#fff;color:var(--ink)}.rec .dots .hi{background:var(--hot)}
+.alert{background:#fbe9e5;border-radius:20px;padding:16px}.alert a{color:var(--hotink);font-weight:700}
+.scale{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:6px}.scale button{background:var(--fill);border-radius:25px;font-weight:600}.scale [aria-pressed=true]{background:var(--ink);color:#fff}
+textarea{display:block;width:100%;font:inherit;font-size:16px;border:1.5px solid transparent;border-radius:16px;background:var(--fill);padding:12px 14px;margin-top:6px}
+.steps{margin:10px 0 0;padding-left:20px}.steps li{margin-bottom:6px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:6px}.seg button{background:var(--fill);border-radius:25px;font-weight:600;font-size:15px;min-height:48px}.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+nav{position:fixed;inset:auto 0 0;padding:0 0 calc(env(safe-area-inset-bottom) + 10px);z-index:5;pointer-events:none}
+nav .wrap{pointer-events:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-radius:34px;padding:10px 8px 8px;width:calc(100% - 20px);box-shadow:0 8px 30px rgba(40,35,30,.16)}
+nav a,nav button{display:grid;justify-items:center;gap:3px;text-decoration:none;color:var(--soft);font-size:12px;font-weight:550;line-height:1.2}nav span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}nav svg{width:20px;height:20px}
+nav a[aria-current]{color:var(--ink)}nav a[aria-current] span{box-shadow:inset 0 0 0 2px var(--ink)}nav button span{background:var(--ink);color:#fff;box-shadow:none}
+dialog{border:0;padding:24px 20px calc(env(safe-area-inset-bottom) + 20px);width:100%;max-width:560px;max-height:92dvh;margin:auto auto 0;border-radius:30px 30px 0 0;background:var(--card);color:var(--ink)}dialog::backdrop{background:rgba(23,23,23,.45)}
+.form{display:grid;gap:14px}[hidden]{display:none!important}label{font-weight:600;font-size:15px}input{display:block;width:100%;min-height:50px;font-size:17px;border:1.5px solid transparent;border-radius:16px;background:var(--fill);padding:8px 14px;margin-top:6px;appearance:none}input:focus{border-color:var(--ink);outline:0}
+.err{color:var(--hotink);font-weight:600}.err:empty{display:none}
+.toast{position:fixed;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom) + 112px);background:var(--ink);color:#fff;border-radius:26px;padding:4px 20px;display:flex;align-items:center;gap:14px;z-index:9;width:max-content;max-width:calc(100vw - 32px);min-height:50px}.toast button{font-weight:700;text-decoration:underline}
+</style>
+<script src="local.js"></script>
+<div id="app"></div><dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)&&n>0?n:0};
+const km=n=>String(Math.round(n*10)/10)+' km';
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const day=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const mon=d=>add(d,-((d.getDay()+6)%7));
+const show=(d,o)=>d.toLocaleDateString('en-GB',o);
+const mem=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('tw.'+k));localStorage.setItem('tw.'+k,JSON.stringify(v))}catch{return null}};
+const plural=(n,w)=>`${n} ${n===1?w:w+(w.endsWith('s')?'es':'s')}`;
+
+let anchor=new Date(),sel=iso(new Date()),runs=[],plans=[],weights=[],lifts=[],tasks=[],reviews=[],openDay=null,pain=[],rec=null,goals={},goalsReady=false,hidden=[],ticks=[],mainReady=false,db=null,dbState='wait',mcp=null,cal='wait',stops=[],loaded='';
+const store=new Map(); // query|range -> classes
+const saved=mem('classes');
+
+const SEARCH=['virginactive','wellness','pilates'];
+function toClass(e){
+ const desc=String(e.description||'').replace(/<[^>]+>/g,' '),loc=String(e.location||''),t=String(e.summary||''),all=(t+' '+desc+' '+loc).toLowerCase();
+ const va=all.includes('virginactive.co.za'),kh=/kh[oô]ra/.test(all);
+ if(e.status==='cancelled'||!e.start?.dateTime||!(va||kh||/pilates/.test(t.toLowerCase())))return null;
+ const hold=/^hold for /i.test(t),name=t.replace(/^hold for /i,'').replace(/ at kh[oô]ra$/i,'').replace(/\p{Extended_Pictographic}|\uFE0F/gu,'').trim();
+ const url=(desc.match(/https:\/\/www\.virginactive\.co\.za\/[^\s"<]+/)||[])[0]||'';
+ return{id:String(e.id),name:name===name.toUpperCase()?name.charAt(0)+name.slice(1).toLowerCase():name,hold,type:kh||/pilates|reformer|xformer/i.test(name)?'pilates':'gym',date:e.start.dateTime.slice(0,10),from:e.start.dateTime.slice(11,16),to:String(e.end?.dateTime||'').slice(11,16),studio:kh?'Khôra Wellness':va?'Virgin Active':'',loc,url,note:/^Arrive/.test(desc)?desc:(desc.match(/Instructor: *([^\n]+)/)?'With '+desc.match(/Instructor: *([^\n]+)/)[1]:''),cal:/^https:\/\//.test(e.htmlLink||'')?e.htmlLink:''};
+}
+const gridStart=()=>mon(new Date(anchor.getFullYear(),anchor.getMonth(),1));
+function classes(){
+ const seen=new Set(),out=[],src=store.size?[...store.values()].flat():(saved||[]);
+ for(const c of src){const k=c.name+c.date+c.from;if(hidden.includes(c.id)||seen.has(k))continue;seen.add(k);out.push(c)}
+ return out;
+}
+const mins=t=>{const m=/^(\d\d):(\d\d)/.exec(t||'');return m?m[1]*60+ +m[2]:null};
+const STUDIO={va:'Virgin Active',kh:'Khôra Wellness'};
+function fits(p,c){if(p.date!==c.date||p.kind==='run')return-1;if(p.studio&&STUDIO[p.studio]!==c.studio)return-1;
+ const same=p.name.trim().toLowerCase()===c.name.toLowerCase(),a=mins(p.time),b=mins(c.from);
+ if(a!==null&&b!==null){const d=Math.abs(a-b);return d<=45&&(same||p.studio||p.kind===c.type)?d+(same?0:1):-1}
+ return same?0:-1}
+function match(cs){const pairs=[],M=new Map(),used=new Set();for(const p of plans)for(const c of cs){const f=fits(p,c);if(f>=0)pairs.push([f,p,c])}
+ for(const[,p,c]of pairs.sort((x,y)=>x[0]-y[0]))if(!used.has(p.id)&&!M.has(c.id)){used.add(p.id);M.set(c.id,p)}return{M,used}}
+const items=()=>{const cs=classes(),{M,used}=match(cs);return[...cs.map(c=>M.has(c.id)?{...c,pl:M.get(c.id)}:c),...runs.map(r=>({...r,type:'run',name:r.origin?.rt?r.origin.name:'Run',from:''})),...plans.filter(x=>!used.has(x.id)).map(x=>({...x,type:x.kind==='run'?'run':x.kind==='pilates'||x.studio==='kh'||/pilates|reformer|xformer/i.test(x.name)?'pilates':'gym',plan:true,from:x.time||'',name:x.name||'Session'}))].sort((a,b)=>a.date.localeCompare(b.date)||a.from.localeCompare(b.from))};
+const ckey=x=>(x.date+'-'+x.from+'-'+x.name).toLowerCase().replace(/[^a-z0-9]+/g,'-');
+const isDone=x=>x.type==='run'&&!x.plan||(x.plan?!!x.done:ticks.includes(ckey(x))||!!x.pl?.done);
+const between=(a,b,l=items())=>l.filter(x=>x.date>=a&&x.date<=b);
+const dist=l=>l.filter(x=>x.type==='run'&&!x.plan).reduce((a,r)=>a+num(r.km),0);
+
+function sync(force){
+ if(!mcp)return;const B=[add(mon(new Date()),-63),add(mon(new Date()),56)],g=gridStart(),R=[B];if(g<B[0]||add(g,42)>B[1])R.push([g,add(g,42)]);
+ const k=R.map(x=>iso(x[0])).join();if(loaded===k&&!force)return;loaded=k;
+ stops.forEach(f=>f());stops=[];if(cal!=='ok')cal='wait';
+ for(const[from,to]of R)for(const q of SEARCH)stops.push(mcp.watchTool('Google Calendar','list_events',{startTime:iso(from)+'T00:00:00',endTime:iso(to)+'T00:00:00',fullText:q,pageSize:250},ev=>{
+  if(ev.type==='data'){let p=ev.result?.payload;if(typeof p==='string')try{p=JSON.parse(p)}catch{p=null}
+   if(!p||typeof p!=='object'){cal='error';return render()}
+   store.set(q+iso(from),(p.events||[]).map(toClass).filter(Boolean));cal='ok';mem('classes',classes())}
+  else if(ev.type==='error'){const c=ev.error?.code;cal=['needs_reauth','server_not_connected'].includes(c)?'connect':['blocked_by_policy','approval_required','not_granted','cancelled'].includes(c)?'denied':'error';if(cal!=='error')store.clear()}
+  else return;
+  render()},{cache:{staleTime:60000},refetchInterval:300000}));
+}
+
+// Race plan. Runs are worked out from a few settings; a stored run with the same id replaces the worked-out one.
+const RT={easy:'Easy run',long:'Long run',hills:'Hill repeats',tempo:'Tempo run',fast:'Intervals',race:'Race day'};
+const half=n=>Math.round(n*2)/2;
+function planWeeks(c=cfg,R=goals.race){
+ if(!c||!R||R.date<=c.start)return[];
+ const s0=mon(day(c.start)),N=Math.round((mon(day(R.date))-s0)/6048e5)+1,taper=N>=12?3:N>=6?2:1,B=Math.max(1,N-taper),out=[];
+ const goalPeak=R.km>=35?30:R.km>=18?Math.min(R.km*.8,24):R.km*.95,l0=Math.min(c.l0,goalPeak),peak=Math.min(goalPeak,l0+B*1.5),hill=(num(R.up)||0)/R.km;
+ for(let w=0;w<N;w++){
+  const left=N-1-w,tp=w>=B,f=Math.min(1,w/Math.max(1,B-1)),cutb=!tp&&w%4===3&&w<B-1,ph=left===0?'Race week':tp?'Taper':w<6?'Base':f<.72?'Build':'Peak';
+  let L=tp?peak*(left===2?.6:left===1?.4:0):l0+(peak-l0)*Math.pow(f,1.35);if(cutb)L*=.72;L=half(Math.max(3,L));
+  const q=w<6||tp&&left<2?'easy':['hills','tempo','hills','fast'][w%4],E=half(Math.min(10,Math.max(2.5,L*.42))),Q=half(Math.min(11,Math.max(3,L*.5))),up=Math.round(L*hill*(w<4?.15:Math.min(.85,.25+f*.65))/10)*10;
+  const W=add(s0,7*w),sat=c.long!=='0',D=sat?[0,2,3,5]:[1,3,4,6],id=k=>`g${c.ver}w${w}${k}`,runsW=[];
+  const push=(k,d,rt,k2,u)=>{const date=iso(add(W,d));if(date>=c.start&&(rt==='race'||date<R.date))runsW.push({id:id(k),date,kind:'run',rt,name:rt==='race'?R.name:RT[rt],km:k2,up:u||0,wk:w+1,time:'',done:false,gen:true})};
+  if(left===0){push('a',D[0],'easy',4);push('b',D[1],'easy',3);const rd=Math.round((day(R.date)-W)/864e5);push('r',rd,'race',R.km,num(R.up))}
+  else{push('a',D[0],'easy',E);push('b',D[1],q,Q,q==='hills'?Math.round(Q*hill*.6/10)*10:0);if(+c.n>3)push('c',D[2],'easy',half(Math.max(2.5,E*.8)));push('l',D[3],'long',L,up)}
+  out.push({n:w+1,N,ph,cutb,start:iso(W),long:left===0?R.km:L,runs:runsW,km:runsW.reduce((a,x)=>a+x.km,0)})}
+ return out}
+let cfg=null,stored=[],PW=[];
+function rebuild(){PW=planWeeks();const ids=new Set(stored.map(x=>x.id));plans=[...stored.filter(x=>!x.gone),...PW.flatMap(w=>w.runs).filter(x=>!ids.has(x.id)).map(({gen,...x})=>({...x,gen:true}))]}
+const dropPlan=x=>/^g/.test(x.id)?db.doc('plans/'+x.id).set({...strip(x),gone:true}):db.doc('plans/'+x.id).delete();
+// pace guide from a recent 5 km, in seconds per km
+const clock=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;
+function paceFor(rt){const p=num(cfg?.p5)*60/5;if(!p)return'';const g={easy:[1.25,1.42],long:[1.3,1.5],tempo:[1.06,1.12],fast:[.96,1.02]}[rt];return g?`${clock(p*g[0])} to ${clock(p*g[1])} per km on the flat`:''}
+function stepsOf(x){const w=x.wk||1,walk={t:300,n:'Warm up',d:'Brisk walk'},cool={t:300,n:'Cool down',d:'Easy walk'},rep=(n,a,b)=>Array.from({length:n},(_,i)=>[{...a,n:`${a.n} ${i+1} of ${n}`},...(i<n-1?[b]:[])]).flat();
+ if(x.rt==='hills'){const n=Math.min(10,4+Math.floor(w/5));return[walk,{t:600,n:'Easy running',d:'Relaxed, find a hill'},...rep(n,{t:w<14?60:90,n:'Uphill',d:'Strong effort, short steps'},{t:w<14?90:120,n:'Recover',d:'Walk or jog back down'}),{t:600,n:'Easy running',d:'Let your legs settle'},cool]}
+ if(x.rt==='tempo'){const n=w<16?2:3;return[walk,{t:600,n:'Easy running',d:'Build up gently'},...rep(n,{t:w<12?360:w<20?480:600,n:'Tempo',d:'Comfortably hard, a few words at a time'},{t:120,n:'Recover',d:'Easy jog or walk'}),{t:600,n:'Easy running',d:'Relaxed'},cool]}
+ if(x.rt==='fast')return[walk,{t:600,n:'Easy running',d:'Loosen up'},...rep(Math.min(8,4+Math.floor(w/6)),{t:120,n:'Fast',d:'Hard but controlled'},{t:120,n:'Recover',d:'Easy jog or walk'}),{t:600,n:'Easy running',d:'Relaxed'},cool];
+ if(x.rt==='race')return[{t:0,n:'Race',d:'Start slower than feels right. Walk the steep climbs.'}];
+ if(w<=4&&x.rt)return[walk,{t:0,n:`Run ${km(num(x.km))}`,d:'Run 4 minutes, walk 1 minute, and repeat'},cool];
+ return[walk,{t:0,n:`Run ${km(num(x.km))}`,d:x.rt==='long'?'Slow enough to chat. Walk the steep parts.':'Easy enough to talk in full sentences'},cool]}
+const tipOf=x=>x.rt==='long'?(num(x.km)>=12?'Carry water, and eat something small every 40 minutes or so. Practise with the food you\'ll use on race day.':'Time on your feet matters more than speed.'):x.rt==='hills'?'Stop early if your form goes or anything hurts.':x.rt==='race'?'Check the compulsory kit list before you travel.':'';
+const calNote=()=>solo&&cal==='connect'?'<div class="note"><h2>Connect your calendar</h2><p style="margin-top:6px">Your Pilates and Virgin Active bookings will show up here.</p><button class="solid" data-do="gosetup">Connect</button></div>':({connect:'<div class="note"><h2>Google Calendar isn\'t connected</h2><p style="margin-top:6px">Connect it in your Claude settings, then tap Try again.</p><button class="solid" data-do="retry">Try again</button></div>',denied:'<div class="note"><h2>Allow calendar access to see your classes</h2><p style="margin-top:6px">The app only reads your bookings. It never changes them.</p><button class="solid" data-do="retry">Try again</button></div>',error:'<div class="note"><h2>Your classes may be out of date</h2><p style="margin-top:6px">The calendar didn\'t answer.</p><button class="solid" data-do="retry">Try again</button></div>',off:'<div class="note"><h2>Open this in Claude to see your classes</h2><p style="margin-top:6px">Your calendar can\'t be reached from this view.</p></div>'}[cal]||'');
+const tickB=(x,d)=>x.date>iso(new Date())?'':`<button class="tick" data-tick="${esc(x.id)}" data-k="${x.plan?'plan':x.type==='run'?'run':'cls'}" aria-pressed="${d}" aria-label="${esc(x.name)}, ${d?'done':'not done yet'}"><span>${ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>')}</span></button>`;
+const opens=x=>iso(add(day(x.date),-8));
+const planned=x=>{const t=iso(new Date());return x.studio==='va'?(x.date<t?'Planned, Virgin Active':t>=opens(x)?'Book now, Virgin Active':'Booking opens '+show(day(opens(x)),{weekday:'short',day:'numeric',month:'short'})):'Planned'+(x.studio?', '+STUDIO[x.studio]:'')};
+const row=x=>{const d=isDone(x),run=x.type==='run'&&!x.plan,dim=!d&&x.date<iso(new Date());
+ const sub=run?''+(num(x.mins)?`${Math.round(num(x.mins))} min, ${pace(x)}`:'Done')+(num(x.up)?`, ${num(x.up)} m up`:''):x.plan?(d?'Done':planned(x))+(num(x.km)?', '+km(num(x.km)):'')+(num(x.up)?`, ${num(x.up)} m up`:''):(x.hold?'On hold, ':'')+esc(x.studio||x.loc);
+ return`<div class="rx"><button class="it${dim?' past':''}" ${run?'data-run':x.plan?'data-plan':'data-cls'}="${esc(x.id)}"><i class="${x.hold?'hold':x.type}${x.plan&&!d?' plan':''}"></i><div><b>${esc(x.name)}</b><span>${sub}</span></div><em>${run?km(num(x.km)):esc(x.from)}</em></button>${tickB(x,d)}</div>`};
+const pace=r=>{const s=Math.round(num(r.mins)/num(r.km)*60);return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} per km`};
+function ic(p){return`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`}
+const IC={home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/>',days:'<path d="M9 7h11M9 12h11M9 17h11M4 7h1M4 12h1M4 17h1"/>',week:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',month:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',running:'<path d="M3 13h4l3-8 4 14 3-6h4"/>',goals:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',add:'<path d="M12 5v14M5 12h14"/>',prev:'<path d="M15 5l-7 7 7 7"/>',next:'<path d="M9 5l7 7-7 7"/>'};
+const nav=v=>`<nav aria-label="Main"><div class="wrap">${[['home','Home'],['week','Schedule'],['days','Tasks'],['goals','Goals']].map(([h,t])=>`<a href="#${h}"${h===v?' aria-current="page"':''}><span>${ic(IC[h])}</span>${t}</a>`).join('')}<button data-do="add"><span>${ic(IC.add)}</span>Add</button></div></nav>`;
+const step=(t,isNow)=>`<div class="step"><h1>${t}</h1><div>${isNow?'':'<button class="now" data-do="today">Today</button>'}<button data-do="prev" aria-label="Previous">${ic(IC.prev)}</button><button data-do="next" aria-label="Next">${ic(IC.next)}</button></div></div>`;
+const SET='<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>';
+const sw=v=>`<div class="sw"><div>${[['week','Weekly'],['month','Monthly']].map(([h,t])=>`<a href="#${h}"${h===v?' aria-current="page"':''}>${t}</a>`).join('')}</div></div>`;
+const back=t=>`<div class="step" style="justify-content:flex-start;gap:12px"><a class="rnd" href="#home" aria-label="Back to Home">${ic(IC.prev)}</a><h1>${t}</h1></div>`;
+const wait=()=>cal==='wait'&&!store.size&&!saved;
+
+function gauge(n,of){const L=2*Math.PI*46*.75,p=Math.min(1,of?n/of:0);return`<div class="gauge"><svg viewBox="0 0 120 120" role="img" aria-label="${n} of ${of} sessions done"><g fill="none" stroke-width="13" stroke-linecap="round" transform="rotate(135 60 60)"><circle cx="60" cy="60" r="46" stroke="var(--fill)" stroke-dasharray="${L} 999"/>${p?`<circle cx="60" cy="60" r="46" stroke="var(--hot)" stroke-dasharray="${L*p} 999"/>`:''}</g></svg><b>${n}/${of}</b></div>`}
+const nowKg=()=>weights.length?num([...weights].sort((a,b)=>a.date.localeCompare(b.date)).at(-1).kg):num(goals.weight?.start);
+const SRC={me:"I'll tap it",all:'All sessions',gym:'Gym',pilates:'Pilates',run:'Runs'};
+const mine=()=>Array.isArray(goals.custom)?goals.custom:[];
+const allG=()=>mine().find(x=>x.kind==='week'&&x.src==='all');
+const wkN=(G,a)=>G.src==='me'?num(G.log?.[a]):between(a,iso(add(day(a),6))).filter(x=>isDone(x)&&(G.src==='all'||x.type===G.src)).length;
+const pctG=(G,a)=>G.kind==='week'?wkN(G,a)/G.n*100:G.kind==='num'?(num(G.now)-num(G.start))/(num(G.target)-num(G.start))*100:G.done?100:0;
+const saveG=(id,ch)=>setGoal('custom',mine().map(x=>x.id===id?{...x,...ch}:x));
+const longest=()=>Math.max(0,...runs.filter(x=>x.date>=iso(add(new Date(),-42))).map(x=>num(x.km)));
+const solo=!!window.TL_LOCAL;
+const painS=()=>[...pain].sort((a,b)=>a.date.localeCompare(b.date));
+function ready(){const p=painS().slice(-3);return !!rec?.checked&&p.length===3&&p[2].date>=iso(add(new Date(),-1))&&day(p[2].date)-day(p[0].date)<=5*864e5&&p.every(x=>num(x.pain)<=1&&x.walk&&!x.flag)}
+function recCard(){
+ if(!rec?.on)return'';const p=painS(),t=iso(new Date()),last=p.at(-1),n=Math.round((day(t)-day(rec.since))/864e5)+1,done=last?.date===t,rd=ready(),due=plans.filter(x=>x.kind==='run'&&!x.done&&x.date<=iso(add(new Date(),3)));
+ return`${last?.flag&&last.date>=iso(add(new Date(),-1))?urgent:''}<section class="card rec"><div class="rtop"><div class="cap">Recovery mode</div><button data-do="endrec">Turn off</button></div><p class="big">Day ${n}</p>${p.length?`<div class="dots" role="img" aria-label="Pain at recent check-ins: ${p.slice(-7).map(x=>num(x.pain)).join(', ')}">${p.slice(-7).map(x=>`<span class="${num(x.pain)<=1?'lo':num(x.pain)>=6?'hi':''}">${num(x.pain)}</span>`).join('')}</div>`:''}<p>${rd?'Three good days in a row, and a doctor has checked you. You can try a short, easy run.':!rec.checked?'Running stays paused until a doctor has checked you.':'Running comes back after three check-ins in a row with almost no pain and a comfortable 30 minute walk.'}</p>
+ <button class="${done?'line':'solid'}" data-open="check">${done?'Update today\'s check-in':'Check in for today'}</button>${rec.checked?'':'<button class="line" data-do="checked">A doctor has checked me</button>'}${due.length&&!rd?'<button class="line" data-do="push">Push my runs back a week</button>':''}${rd?'<button class="solid" data-do="endrec">Finish recovery</button>':''}</section>`}
+const urgent='<section class="alert" role="alert"><h2>Get emergency care now</h2><p style="margin-top:6px">Leg weakness, numbness, or bladder or bowel trouble after a fall needs checking straight away, even if it has passed. Call <a href="tel:112">112</a> or <a href="tel:10177">10177</a>, or go to the nearest emergency unit.</p></section>';
+function setup(){
+ const ios=/iP(hone|ad|od)/.test(navigator.userAgent),inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ app.innerHTML=`<header class="top"><div class="wrap">${back('Settings')}</div></header><main class="wrap"><section class="card form"><button class="tog" role="switch" aria-checked="${!!rec?.on}" data-do="${rec?.on?'endrec':'startrec'}">Recovery mode<span></span></button><p class="soft">${rec?.on?'On. Any goal counting all sessions is paused and Home shows a daily check-in.':'Turn this on when you\'re injured or ill. It pauses any goal counting all sessions and adds a daily check-in to Home.'}</p></section>
+ ${solo&&!inst?`<section class="card"><h2>1. Add to your home screen</h2><p class="soft" style="margin-top:6px">${ios?'In Safari, tap Share, then Add to Home Screen. Open the app from there before you do the next steps.':'Open your browser menu and choose Add to Home screen or Install app. Then open it from there.'}</p></section>`:''}
+ ${solo?`<section class="card form"><h2>Calendar</h2><p class="soft">${window.TL_LOCAL.cal()?'Connected. Your classes refresh when you open the app.':'Paste your private calendar link so your classes appear here.'}</p><label>Private calendar link<input id="callink" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://calendar.google.com/calendar/ical/…"></label><details><summary style="min-height:44px;font-weight:600;padding-top:10px">Where to find it</summary><ol class="steps soft"><li>On a computer, open Google Calendar, then Settings.</li><li>Under Settings for my calendars, choose your calendar.</li><li>Scroll to Integrate calendar and copy "Secret address in iCal format".</li></ol><p class="soft">Treat this link like a password. It's kept on this phone.</p></details><p class="err" id="err" role="alert"></p><button class="solid" data-do="savecal">Connect calendar</button>${window.TL_LOCAL.cal()?'<button class="line" data-do="dropcal">Disconnect calendar</button>':''}</section>`:''}
+ <section class="card form"><h2>${solo?'Your data':'Move to your phone'}</h2><p class="soft">${solo?'Everything lives on this phone. Copy a backup now and then, and before you change phones.':'Copy everything here, then paste it into the home screen app under Settings.'}</p><button class="${solo?'line':'solid'}" data-do="copyall">Copy my data</button>${solo?'<label>Paste data<textarea id="paste" rows="3"></textarea></label><p class="err" id="perr" role="alert"></p><button class="line" data-do="pasteall">Add pasted data</button>':''}</section></main>`+nav('home');
+}
+function home(){
+ const m=mon(new Date()),a=iso(m),b=iso(add(m,6)),t=iso(new Date()),l=between(a,b),n=l.filter(x=>!x.hold).length,d=dist(l),isNow=a===iso(mon(new Date())),done=doneIn(a,b),g=goals;
+ const hm=new Date().toTimeString().slice(0,5),next=items().find(x=>!x.hold&&!x.done&&(x.type!=='run'||x.plan)&&x.from&&(x.date>t||x.date===t&&x.from>hm));
+ const D=Array.from({length:7},(_,i)=>{const x=add(m,i),s=iso(x);return{x,s,l:l.filter(e=>e.date===s),did:doneIn(s,s)>0}});
+ const mini=[];
+ if(g.weight)mini.push(['Weight',`${r1(nowKg())} / ${r1(g.weight.target)} kg`,(g.weight.start-nowKg())/(g.weight.start-g.weight.target)*100]);
+ if(g.race)mini.push(['Long run',`${r1(longest())} / ${r1(g.race.km)} km`,longest()/g.race.km*100]);
+ for(const G of mine().filter(x=>!x.done))mini.push([G.name,G.kind==='week'?`${wkN(G,a)} / ${G.n}`:G.kind==='num'?`${r1(num(G.now))} / ${r1(num(G.target))} ${esc(G.unit)}`:'To do',pctG(G,a)]);
+ const wg=allG();
+ app.innerHTML=`<header class="top"><div class="wrap"><div class="step"><div style="display:block"><p style="margin:0">${show(new Date(),{weekday:'long'})}</p><h1>${show(new Date(),{day:'numeric',month:'long'})}</h1></div><a class="rnd" href="#setup" aria-label="Settings">${ic(SET)}</a></div></div></header>
+ <main class="wrap">${recCard()}${isNow?revCard():''}${calNote()}
+ <section class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Today</h2><a class="tx" style="min-height:44px;display:grid;place-items:center;text-decoration:none" href="#days" data-do="gotoday">All tasks</a></div>${(L=>L.n?`<div>${L.html}</div>`:`<p class="soft">${wait()?'Getting your classes':'Nothing planned. Enjoy the rest, or add something.'}</p>`)(dayList(t,items()))}</section>
+ ${(q=>q.length?`<section class="card"><h2>Ready to book</h2><p class="soft" style="margin:4px 0 6px">Virgin Active has opened booking for ${q.length===1?'this class':'these classes'}.</p>${q.map(x=>`<button class="it" data-plan="${esc(x.id)}"><i class="${x.type} plan"></i><div><b>${esc(x.name)}</b><span>${show(day(x.date),{weekday:'long',day:'numeric',month:'short'})}</span></div><em>${esc(x.from)}</em></button>`).join('')}</section>`:'')(isNow?items().filter(x=>x.plan&&x.studio==='va'&&!x.done&&x.date>=t&&x.date<=iso(add(new Date(),8))):[])}
+ <section class="card sess"><div><div class="cap">This week</div><p class="big">${wait()?'…':n}<small>${n===1?'session':'sessions'}</small></p><p>${isNow?(next?`Next: <b>${esc(next.name)}</b>, ${next.date===t?'today':show(day(next.date),{weekday:'short',...(next.date>b?{day:'numeric',month:'short'}:{})})} ${esc(next.from)}`:'Nothing coming up yet'):plural(done,'session')+' done'}</p></div><div class="bars" aria-hidden="true">${D.map(c=>`<span><div>${c.l.map(e=>`<i class="${e.hold?'hold':e.type}${e.plan&&!e.done?' plan':''}"></i>`).join('')}</div>${show(c.x,{weekday:'short'}).slice(0,1)}</span>`).join('')}</div></section>
+ <div class="pair"><section class="card"><div class="cap">Completed</div>${wg&&!rec?.on?gauge(done,wg.n)+'<p class="soft" style="text-align:center;font-size:14px">weekly target</p>':`<p class="big" style="font-size:56px;margin:14px 0 4px">${done}</p><p class="soft">${done===1?'session':'sessions'}${isNow?' so far':''}</p>${rec?.on&&wg?'<p class="soft" style="font-size:14px;margin-top:8px">Target paused</p>':''}`}<a class="cardlink" href="#running" style="display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-top:auto;border-top:1px solid var(--line)"><span><b>${km(d)}</b> run</span><span style="width:18px;height:18px">${ic(IC.next)}</span></a></section>
+ <section class="card"><div class="cap">Goals</div>${mini.length?`<div class="mini">${mini.slice(0,4).map(([k,v,p])=>`<div><p><span>${esc(k)}</span><span class="soft">${v}</span></p>${track(p,'run')}</div>`).join('')}</div><a class="tx" style="min-height:44px;display:flex;align-items:flex-end;text-decoration:none" href="#goals">${mini.length>4?`${mini.length-4} more`:'All goals'}</a>`:`<h2 style="margin-top:14px">Set your goals</h2><p class="soft" style="font-size:15px;margin:4px 0 14px">Anything you want to work towards</p><a class="solid" style="display:grid;place-items:center;text-decoration:none;margin-top:auto" href="#goals">Start</a>`}</section></div></main>`+nav('home');
+}
+function week(){
+ const m=mon(anchor),a=iso(m),b=iso(add(m,6)),t=iso(new Date()),l=between(a,b),isNow=a===iso(mon(new Date()));
+ const D=Array.from({length:7},(_,i)=>{const x=add(m,i),s=iso(x);return{x,s,l:l.filter(e=>e.date===s),did:doneIn(s,s)>0}});
+ app.innerHTML=`<header class="top"><div class="wrap">${sw('week')}${step(isNow?'This week':a===iso(add(mon(new Date()),7))?'Next week':`${m.getDate()} ${show(m,{month:'short'})}`,isNow)}<div class="circ">${D.map(c=>`<button data-jump="${c.s}" class="${c.did?'did ':c.l.length?'booked ':''}${c.s===t?'today':''}" aria-label="${show(c.x,{weekday:'long',day:'numeric',month:'long'})}, ${c.l.length?plural(c.l.length,'session'):'free'}">${show(c.x,{weekday:'short'}).slice(0,1)}<b>${c.x.getDate()}</b></button>`).join('')}</div></div></header>
+ <main class="wrap">${calNote()}
+ <section class="card list"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h2>Sessions</h2>${!isNow&&b<t&&l.some(x=>!x.hold&&!isDone(x)&&!x.plan)?'<button class="tx" data-do="tickweek">Tick all classes</button>':''}</div>${key()}<div style="height:8px"></div>${D.map(c=>`<section class="day${c.s===t?' today':''}" id="d-${c.s}"><header>${show(c.x,{weekday:'short'})}<small>${show(c.x,{day:'numeric',month:'short'})}</small></header><div>${c.l.length?c.l.map(row).join('')+`<button class="addd low" data-addday="${c.s}" aria-label="Add a session on ${show(c.x,{weekday:'long'})}">+ Add</button>`:`<div class="free"><p class="none">${wait()?'Loading':c.s<t?'Rest day':'Free'}</p><button class="addd" data-addday="${c.s}" aria-label="Add a session on ${show(c.x,{weekday:'long'})}">+ Add</button></div>`}</div></section>`).join('')}</section></main>`+nav('week');
+}
+const key=()=>'<div class="key"><span><i class="pilates"></i>Pilates</span><span><i class="gym"></i>Gym</span><span><i class="run"></i>Run</span><span><i class="gym plan"></i>Planned</span></div>';
+function month(){
+ const y=anchor.getFullYear(),mo=anchor.getMonth(),g=gridStart(),t=iso(new Date()),all=items(),a=iso(new Date(y,mo,1)),b=iso(new Date(y,mo+1,0)),l=between(a,b,all),cl=l.filter(x=>x.type!=='run'&&!x.hold&&!x.plan),d=dist(l);
+ const n=add(g,35).getMonth()===mo?42:35,isNow=t>=a&&t<=b,dl=all.filter(x=>x.date===sel);
+ app.innerHTML=`<header class="top"><div class="wrap">${sw('month')}${step(show(anchor,{month:'long',...(y!==new Date().getFullYear()?{year:'numeric'}:{})}),isNow)}</div></header>
+ <main class="wrap">${calNote()}<section class="card" style="padding-inline:10px"><div class="wd">${'MTWTFSS'.split('').map(x=>`<span>${x}</span>`).join('')}</div><div class="grid">${Array.from({length:n},(_,i)=>{const x=add(g,i),s=iso(x),e=all.filter(q=>q.date===s);return`<button data-day="${s}" aria-pressed="${s===sel}" class="${x.getMonth()!==mo?'out ':''}${s===t?'today':''}" aria-label="${show(x,{day:'numeric',month:'long'})}, ${e.length?plural(e.length,'session'):'free'}"><span>${x.getDate()}</span><div class="pips">${e.slice(0,3).map(q=>`<i class="${q.hold?'hold':q.type}${q.plan&&!q.done?' plan':''}"></i>`).join('')}</div></button>`}).join('')}</div><div style="padding:8px 8px 0">${key()}</div></section>
+ <section class="card"><h2 style="margin-bottom:4px">${show(day(sel),{weekday:'long',day:'numeric',month:'long'})}</h2>${dl.length?dl.map(row).join(''):`<p class="none">${sel<t?'Rest day':'Free'}</p>`}<button class="line" style="width:100%;margin-top:10px" data-addday="${sel}">Add a session</button></section>
+ <div class="pair tot"><section class="card"><div class="cap">Classes</div><b class="big">${wait()?'…':cl.length}</b><span class="soft">booked</span></section><section class="card"><div class="cap">Running</div><b class="big">${r1(d)}<small>km</small></b><span class="soft">logged</span></section></div></main>`+nav('week');
+}
+const climb=(a,b)=>runs.filter(r=>r.date>=a&&r.date<=b).reduce((x,r)=>x+num(r.up),0);
+const nextRun=()=>plans.filter(x=>x.kind==='run'&&!x.done&&x.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0];
+const curWeek=()=>PW.find(w=>today()>=w.start&&today()<=iso(add(day(w.start),6)));
+const gRuns=w=>w.runs.map(x=>plans.find(p=>p.id===x.id)||{...x,gone:true});
+function behind(){ // at least half of the last two weeks' race-plan runs not done
+ const a=iso(add(new Date(),-14)),miss=plans.filter(x=>x.rt&&!x.done&&x.date>=a&&x.date<today()).length,did=runs.filter(x=>x.origin?.rt&&x.date>=a).length;return miss>=3&&miss>=did}
+function running(){
+ const m=mon(new Date()),t=new Date(),sum=(a,b)=>runs.filter(r=>r.date>=a&&r.date<=b).reduce((x,r)=>x+num(r.km),0),T=today();
+ const W=Array.from({length:10},(_,i)=>{const d=add(m,-7*(9-i));return{d,k:sum(iso(d),iso(add(d,6)))}}),max=Math.max(...W.map(w=>w.k),1),end=iso(t);
+ const l=[...runs].sort((a,b)=>b.date.localeCompare(a.date)),R=goals.race,nr=nextRun(),cw=curWeek(),last3=l.filter(x=>x.feel).slice(0,3),tired=last3.filter(x=>x.feel==='hard').length>1,hold=rec?.on&&!rec.checked;
+ const wk=plans.filter(x=>x.kind==='run'&&x.date>=iso(m)&&x.date<=iso(add(m,6))).sort((a,b)=>a.date.localeCompare(b.date));
+ app.innerHTML=`<header class="top"><div class="wrap">${back('Running')}</div></header>
+ <main class="wrap">${dbState==='off'?'<div class="note"><h2>Runs can\'t be saved in this view</h2><p style="margin-top:6px">Open the app in Claude while signed in.</p></div>':''}
+ ${nr?`<section class="card rec nextrun"><div class="cap">${nr.date===T?'Today':'Next run, '+show(day(nr.date),{weekday:'short',day:'numeric',month:'short'})}</div><p class="big">${nr.rt==='race'?esc(nr.name):num(nr.km)?km(num(nr.km)):esc(nr.name)}</p><p>${nr.rt&&nr.rt!=='race'?esc(nr.name):''}${num(nr.up)?`, ${num(nr.up)} m of climbing`:''}</p>${rec?.on?`<p style="margin-top:8px;color:#d9d7d4">${hold?'Recovery mode is on. Wait until a doctor has checked you.':'Recovery mode is on. Only run if walking is comfortable.'}</p>`:''}${nr.date===T&&!hold?`<button class="solid" data-guide="${esc(nr.id)}">Start guided run</button>`:''}<button class="line" data-plan="${esc(nr.id)}">See the workout</button></section>`:''}
+ ${!R?`<section class="card"><h2>Build your race plan</h2><p class="soft" style="margin:6px 0 14px">Add your race and the app works out every run between now and then.</p><button class="solid" style="width:100%" data-goal="gRace">Add my race</button></section>`:!cfg?`<section class="card"><h2>${esc(R.name)}</h2><p class="soft" style="margin:6px 0 14px">Get a week-by-week plan to ${km(R.km)}, built from what you run now.</p><button class="solid" style="width:100%" data-do="makeplan">Build my plan</button></section>`:`<section class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><h2>${esc(R.name)}</h2><button class="tx" data-do="makeplan">Adjust</button></div><p class="soft" style="margin-top:4px">${cw?`Week ${cw.n} of ${cw.N}, ${cw.ph.toLowerCase()}${cw.cutb?', easier week':''}`:T<cfg.start?`Starts ${show(day(cfg.start),{weekday:'long',day:'numeric',month:'long'})}, ${PW.length} weeks to race day`:'Plan finished'}</p>${track(cw?cw.n/cw.N*100:T<cfg.start?0:100,'run')}<a class="line" href="#raceplan">See the full plan</a></section>`}
+ ${cfg&&behind()&&!rec?.on?`<section class="card"><h2>Life got in the way</h2><p class="soft" style="margin:6px 0 14px">You've missed a few runs. Don't try to catch up. Rebuild the plan from where you are now.</p><button class="solid" style="width:100%" data-do="makeplan">Rebuild my plan</button></section>`:tired&&!rec?.on?`<section class="card"><h2>Your runs are feeling hard</h2><p class="soft" style="margin-top:6px">Slow down, shorten the next one or take an extra rest day. Two hard weeks in a row is a good reason to adjust the plan.</p></section>`:''}
+ ${wk.length?`<section class="card list"><h2 style="margin-bottom:6px">This week</h2>${wk.map(x=>`<section class="day"><header>${show(day(x.date),{weekday:'short'})}<small>${show(day(x.date),{day:'numeric',month:'short'})}</small></header><div>${row({...x,type:'run',plan:true,from:''})}</div></section>`).join('')}</section>`:''}
+ <section class="card"><div class="cap">Run this week</div><p class="big" style="font-size:56px;margin-top:10px">${r1(W[9].k)}<small>km${cw?` of ${r1(cw.km)}`:''}</small></p>${l.length?`<div class="weeks">${W.map((w,i)=>`<div>${w.k?r1(w.k):'&nbsp;'}<span><i style="height:${w.k/max*100}%;background:${i===9?'var(--hot)':'var(--ink)'}"></i></span><small>${i%3===0?show(w.d,{day:'numeric',month:'numeric'}):'&nbsp;'}</small></div>`).join('')}</div>`:''}</section>
+ <div class="pair tot"><section class="card"><div class="cap">${show(t,{month:'long'})}</div><b class="big">${r1(sum(iso(new Date(t.getFullYear(),t.getMonth(),1)),end))}<small>km</small></b></section><section class="card"><div class="cap">${t.getFullYear()}</div><b class="big">${r1(sum(t.getFullYear()+'-01-01',end))}<small>km</small></b></section><section class="card"><div class="cap">Climbed this week</div><b class="big">${climb(iso(m),end)}<small>m</small></b></section><section class="card"><div class="cap">Longest run</div><b class="big">${r1(Math.max(0,...runs.map(x=>num(x.km))))}<small>km</small></b></section></div>
+ <section class="card list">${l.length?`<h2>Your runs</h2>${l.slice(0,60).map(x=>`<section class="day"><header>${show(day(x.date),{day:'numeric',month:'short'})}<small>${show(day(x.date),{weekday:'short'})}</small></header><div>${row({...x,type:'run',name:x.origin?.rt?x.origin.name:'Run'})}</div></section>`).join('')}`:`<h2>${dbState==='wait'?'Getting your runs':'No runs logged yet'}</h2>`}<button class="line" data-open="run" style="width:100%;margin-top:12px">Log a run</button></section></main>`+nav('home');
+}
+function racePlan(){
+ const T=today(),mx=Math.max(...PW.map(w=>w.km),1),pk=Math.max(0,...PW.slice(0,-1).map(w=>w.long)),R=goals.race;let ph='';
+ app.innerHTML=`<header class="top"><div class="wrap">${back('Race plan').replace('#home','#running')}</div></header><main class="wrap">${!PW.length?'<div class="note"><h2>No plan yet</h2><button class="solid" data-do="makeplan">Build my plan</button></div>':`<section class="card"><p>${PW.length} weeks, ${cfg.n} runs a week. Every fourth week is easier, and the last weeks wind down. Your longest run reaches <b>${km(pk)}</b>.</p>${R.km>=35&&pk<26?'<p style="margin-top:8px;color:var(--hotink);font-weight:600">That\'s short for a race this long. The 27 km route would be a better match.</p>':''}<button class="line" style="width:100%;margin-top:12px" data-do="makeplan">Adjust my plan</button></section>
+ ${PW.map(w=>{const cur=T>=w.start&&T<=iso(add(day(w.start),6)),h=w.ph!==ph?`<h2 style="margin:${ph?22:4}px 0 8px">${w.ph}</h2><p class="soft" style="margin-bottom:10px;font-size:15px">${{Base:'Easy running only, with walk breaks at first. Get used to the routine.',Build:'Longer long runs, plus hills, tempo and intervals.',Peak:'Your biggest weeks. Practise food, kit and climbing.',Taper:'Less running so you arrive fresh.','Race week':'Two short runs, then the mountain.'}[w.ph]}</p>`:'';ph=w.ph;return`${h}<button class="wkrow${cur?' cur':''}" style="width:100%;text-align:left" data-week="${w.start}"><b>${show(day(w.start),{day:'numeric',month:'short'})}</b><i style="width:${w.km/mx*100}%"></i><span>${r1(w.km)} km, long ${r1(w.long)}</span></button>`}).join('').replace(/^/,'<section class="card">')+'</section>'}`}</main>`+nav('home');
+}
+const revWeek=()=>{const n=new Date();return iso(n.getDay()===0||n.getDay()>3?mon(n):add(mon(n),-7))};
+function revCard(){const n=new Date().getDay(),w=revWeek();return n<=2&&!reviews.some(x=>x.date===w&&x.done)&&between(w,iso(add(day(w),6))).length?`<a class="card cardlink" href="#review" style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span><b style="font-size:20px">Your weekly review</b><br><span class="soft">Look back, then set up next week</span></span><span style="width:20px;height:20px;flex:none">${ic(IC.next)}</span></a>`:''}
+function nextFrom(a){ // what this week's training would look like a week later, leaving out what is already there
+ const b=iso(add(day(a),6)),have=items();
+ return between(a,b,have).filter(x=>!x.hold&&!x.rt&&!x.origin?.rt&&(x.plan||x.studio||x.origin)).filter(x=>!(rec?.on&&x.type==='run')).map(x=>{const o=x.origin||x;return{date:iso(add(day(x.date),7)),kind:o.kind||(x.type==='run'?'run':x.type),name:o.name||x.name,time:o.time||x.from||'',km:num(o.km),studio:x.studio==='Virgin Active'?'va':x.studio==='Khôra Wellness'?'kh':o.studio||'',done:false}})
+  .filter(p=>!have.some(x=>x.date===p.date&&x.name.toLowerCase()===p.name.toLowerCase()))}
+function review(){
+ const a=revWeek(),A=day(a),b=iso(add(A,6)),na=iso(add(A,7)),nb=iso(add(A,13)),l=between(a,b),real=l.filter(x=>!x.hold),dn=real.filter(isDone),open=real.filter(x=>!isDone(x)&&x.date<=today()),d=dist(l),pd=dist(between(iso(add(A,-7)),iso(add(A,-1)))),av=runs.filter(x=>x.date>=iso(add(A,-28))&&x.date<a).reduce((q,x)=>q+num(x.km),0)/4,up=climb(a,b);
+ const W=[...weights].sort((x,y)=>x.date.localeCompare(y.date)),wn=W.filter(x=>x.date<=b).at(-1),wb=W.filter(x=>x.date<a).at(-1),moved=[];
+ if(goals.race){const R=goals.race,lo=Math.max(0,...runs.filter(x=>x.date>=a&&x.date<=b).map(x=>num(x.km)));moved.push([R.name,`${lo?`Longest run ${km(lo)}`:'No run this week'}, ${Math.max(0,Math.floor((day(R.date)-new Date())/6048e5))} weeks to go`])}
+ for(const G of mine())moved.push([G.name,G.kind==='week'?(G.src==='all'&&rec?.on?'Paused while you recover':`${wkN(G,a)} of ${G.n} this week`):G.kind==='num'?`${r1(num(G.now))} of ${r1(num(G.target))} ${G.unit}`:G.done?'Done':'Still to do']);
+ if(goals.weight)moved.push(['Weight',wn&&wn.date>=a?`${r1(num(wn.kg))} kg${wb?`, ${r1(num(wn.kg)-num(wb.kg))>0?'+':''}${r1(num(wn.kg)-num(wb.kg))} kg since ${show(day(wb.date),{day:'numeric',month:'short'})}`:''}`:'Not logged this week']);
+ const H=tasks.filter(x=>x.rep).map(x=>{const D=Array.from({length:7},(_,i)=>iso(add(A,i))).filter(q=>occurs(x,q));return[x.name,D.filter(q=>x.doneOn.includes(q)).length,D.length]}).filter(x=>x[2]);
+ const P=painS().filter(x=>x.date>=a&&x.date<=b),T=[];
+ if(rec?.on)T.push(rec.checked?'Keep next week gentle and let your check-ins decide when running starts again.':'Get your back checked before you plan any training.');
+ else{if(av>=5&&d>av*1.3)T.push(`You ran ${km(d)}, well above your recent ${km(av)} a week. Hold next week at a similar distance.`);
+  if(real.length>=3&&dn.length/real.length<.6)T.push('More than a third of your sessions didn\'t happen. Plan fewer next week and finish them all.');
+  if(goals.race&&d&&!up)T.push('None of this week\'s runs had climbing logged. Your race is mostly hills, so add some when you can.')}
+ if(P.length>1)T.push(`Pain went from ${num(P[0].pain)} to ${num(P.at(-1).pain)} out of 10.`);
+ if(!T.length)T.push(dn.length?'A steady week. Repeat it, or add one small thing.':'A quiet week. Pick one session to start with.');
+ const nx=between(na,nb).filter(x=>!x.hold),cp=nextFrom(a),rv=reviews.find(x=>x.date===a),pct=pd?Math.round((d-pd)/pd*100):0;
+ app.innerHTML=`<header class="top"><div class="wrap">${back('Weekly review')}<p style="margin-top:8px">${show(A,{day:'numeric',month:'long'})} to ${show(day(b),{day:'numeric',month:'long'})}</p></div></header><main class="wrap">
+ <div class="pair tot"><section class="card"><div class="cap">Completed</div><b class="big">${dn.length}<small>of ${real.length}</small></b><span class="soft">sessions</span></section><section class="card"><div class="cap">Running</div><b class="big">${r1(d)}<small>km</small></b><span class="soft">${pd?`${pct>0?'Up':pct<0?'Down':'Same as'} ${pct?Math.abs(pct)+'% on ':''}last week`:'Nothing the week before'}${up?`, ${up} m up`:''}</span></section></div>
+ ${open.length?`<section class="card"><h2>Still to tick off</h2><p class="soft" style="margin:4px 0 6px">Tick what you did. Leave the rest.</p>${open.map(row).join('')}</section>`:''}
+ <section class="card rec"><div class="cap">Worth knowing</div>${T.slice(0,3).map(x=>`<p style="margin-top:10px;font-size:18px;line-height:1.35">${esc(x)}</p>`).join('')}</section>
+ ${moved.length?`<section class="card"><h2>Your goals</h2>${moved.map(([k,v])=>`<div class="day" style="display:block;padding:10px 0"><b>${esc(k)}</b><br><span class="soft">${esc(v)}</span></div>`).join('')}</section>`:''}
+ ${H.length?`<section class="card"><h2>Habits</h2><div class="mini">${H.map(([k,n,o])=>`<div><p><span>${esc(k)}</span><span class="soft">${n} of ${o}</span></p>${track(n/o*100,'run')}</div>`).join('')}</div></section>`:''}
+ <section class="card"><h2>Next week</h2>${nx.length?nx.map(x=>`<div class="it" style="grid-template-columns:44px minmax(0,1fr) auto"><span>${show(day(x.date),{weekday:'short'})}</span><b>${esc(x.name)}</b><em>${x.type==='run'&&num(x.km)?km(num(x.km)):esc(x.from)}</em></div>`).join(''):'<p class="none">Nothing planned yet</p>'}${cp.length?`<button class="line" style="width:100%;margin-top:10px" data-do="copyweek">Repeat this week's ${cp.length===1?'session':cp.length+' sessions'}</button>`:''}<button class="line" style="width:100%;margin-top:10px" data-addday="${na}">Add a session</button></section>
+ <section class="card form"><label>One thing to remember<textarea id="rnote" rows="2" placeholder="What worked, or what you'd change">${esc(mem('rnote')??rv?.note??'')}</textarea></label><button class="solid" data-do="donereview">${rv?.done?'Update review':'Finish review'}</button></section>
+ ${reviews.filter(x=>x.note&&x.date<a).sort((x,y)=>y.date.localeCompare(x.date)).slice(0,4).map(x=>`<section class="card"><div class="cap">Week of ${show(day(x.date),{day:'numeric',month:'short'})}</div><p style="margin-top:6px">${esc(x.note)}</p></section>`).join('')}</main>`+nav('home');
+}
+const occurs=(x,d)=>x.rep==='day'?d>=x.date:x.rep==='week'?d>=x.date&&day(d).getDay()===day(x.date).getDay():d===x.date;
+const taskDone=(x,d)=>x.rep?x.doneOn.includes(d):x.doneOn.length>0;
+const box=(at,on,name,off)=>`<button class="bx" ${at} aria-pressed="${on}" aria-label="${esc(name)}, ${on?'done':'not done'}"${off?' disabled':''}><span>${ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>')}</span></button>`;
+function dayList(d,all){const t=today();
+ const A=all.filter(x=>x.date===d).map(x=>{const on=isDone(x),run=x.type==='run',k=x.plan?'plan':run?'run':'cls';return{on,h:`<div class="tk${on?' ok':''}">${box(`data-tick="${esc(x.id)}" data-k="${k}"`,on,x.name,d>t)}<button data-${k}="${esc(x.id)}">${num(x.km)?km(num(x.km))+' ':''}${esc(num(x.km)&&x.name==='Run'?'run':x.name)}${x.hold?' (on hold)':''}</button><em>${esc(x.from)}</em></div>`}});
+ const B=tasks.filter(x=>occurs(x,d)).sort((a,b)=>(a.at||0)-(b.at||0)).map(x=>{const on=taskDone(x,d);return{on,h:`<div class="tk${on?' ok':''}">${box(`data-task="${esc(x.id)}" data-on="${d}"`,on,x.name)}<button data-edittask="${esc(x.id)}">${esc(x.name)}</button><em>${x.rep?(x.rep==='day'?'Daily':'Weekly'):''}</em></div>`}});
+ const L=[...A,...B];return{html:L.map(x=>x.h).join(''),n:L.length,done:L.filter(x=>x.on).length}}
+function days(){
+ const m=mon(anchor),t=today(),all=items(),D=Array.from({length:7},(_,i)=>iso(add(m,i)));
+ if(!D.includes(openDay))openDay=D.includes(t)?t:D[0];
+ const count=l=>l.n?`${l.done} of ${l.n}`:'',k=openDay+t;
+ // same day still open: update the lists only, so the box being typed in is left alone
+ if(app.dataset.k===k){D.forEach(d=>{const l=dayList(d,all);$('#c-'+d).textContent=count(l);if(d===openDay)$('#tl').innerHTML=l.html});return}
+ app.innerHTML=`<header class="top"><div class="wrap">${step(D.includes(t)?'This week':openDay>t&&D[0]===iso(add(mon(new Date()),7))?'Next week':`${m.getDate()} ${show(m,{month:'short'})}`,D.includes(t))}</div></header><main class="daysv">${D.map((d,i)=>{const l=dayList(d,all),o=d===openDay;return`<section class="band${o?' open':''}${d===t?' now':''}" style="background:var(--b${i})"><div class="wrap"><h2><button data-band="${d}" aria-expanded="${o}">${show(day(d),{weekday:'long'})}<span id="c-${d}">${count(l)}</span></button></h2>${o?`<div class="in"><p>${show(day(d),{day:'numeric',month:'long',year:'numeric'})}</p><div class="tl" id="tl">${l.html}</div><form data-newtask="${d}"><input id="tnew" autocomplete="off" enterkeyhint="done" aria-label="Add a new task" placeholder="Add a new task…" value="${esc(mem('tnew'))}"><button>Add</button></form></div>`:''}</div></section>`}).join('')}</main>`+nav('days');app.dataset.k=k;
+}
+app.addEventListener('input',e=>{if(e.target.id==='tnew'||e.target.id==='rnote')mem(e.target.id,e.target.value)});
+app.addEventListener('submit',async e=>{const d=e.target.dataset.newtask;if(!d)return;e.preventDefault();const i=$('#tnew'),v=i.value.trim();if(!v)return;
+ if(!db)return toast('Still connecting. Try again in a moment.');i.value='';mem('tnew','');
+ try{await db.doc('tasks/'+uid('t')).set({name:v.slice(0,200),date:d,rep:'',doneOn:[],at:Date.now()})}catch{if(!i.value){i.value=v;mem('tnew',v)}toast('That didn\'t save. Try again in a moment.')}});
+function render(){const h=location.hash.slice(1);if((h==='setup'||h==='review')&&/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)&&app.contains(document.activeElement))return;if(h!=='days')app.dataset.k='';h==='days'?days():h==='review'?review():h==='raceplan'?racePlan():h==='guide'?guideView():h==='month'?month():h==='running'?running():h==='goals'?goalsView():h==='setup'?setup():h==='week'?week():home()}
+let tt;const toast=(m,act,fn)=>{clearTimeout(tt);$('#toast').innerHTML=`<div class="toast"><span>${esc(m)}</span>${act?`<button>${act}</button>`:''}</div>`;if(act)$('#toast button').onclick=()=>{$('#toast').innerHTML='';fn()};tt=setTimeout(()=>$('#toast').innerHTML='',act?7000:3500)};
+
+let form=mem('draft');
+const today=()=>iso(new Date()),okDate=d=>/^\d{4}-\d\d-\d\d$/.test(d||''),uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const setGoal=(k,v)=>{const g=JSON.parse(JSON.stringify(goals));if(v)g[k]=v;else delete g[k];return db.doc('prefs/goals').set(g)};
+const fail=m=>{const e=new Error(m);e.say=true;throw e};
+// each form: title, fields [id,label,type], check-and-save, optional remove
+function usual(date){const w=day(okDate(date)?date:today()).getDay(),m=new Map();for(const c of classes()){const k=c.name+c.from,o=m.get(k)||{c,n:0};o.n+=day(c.date).getDay()===w?10:1;m.set(k,o)}return[...m.values()].sort((a,b)=>b.n-a.n).slice(0,5).map(o=>o.c)}
+const putG=(f,v)=>{const n=(f.name||'').trim();if(!n)fail('Name your goal.');const g={id:f.id||uid('c'),name:n.slice(0,60),...v};return setGoal('custom',f.id?mine().map(x=>x.id===f.id?g:x):[...mine(),g])};
+const FORMS={
+ run:{t:f=>f.id?'Edit run':'Log a completed run',f:[['km','Distance, km'],['mins','Time, minutes'],['up','Climbing, metres (optional)'],['date','Date','date'],['feel','How did it feel?','seg',[['easy','Easy'],['ok','Good'],['hard','Hard']]]],async save(f){if(!num(f.km))fail('Enter the distance in km.');if(f.date>today())fail('That date is in the future. Plan it as a session instead.');
+   await db.doc('runs/'+(f.id||uid('r'))).set({date:f.date,km:num(f.km),mins:num(f.mins),up:Math.round(num(f.up)),feel:f.feel||'',source:'manual',...(f.origin?{origin:f.origin}:f.planId&&plans.find(p=>p.id===f.planId)?{origin:{...strip(plans.find(p=>p.id===f.planId)),pid:f.planId}}:{})});if(f.planId){const q=plans.find(p=>p.id===f.planId);if(q)await dropPlan(q)}return'Run saved'},del:'runs'},
+ plan:{t:f=>f.id?'Edit session':'Add a session',f:[['kind','Type','seg',[['run','Run'],['gym','Gym'],['pilates','Pilates'],['other','Other']]],['usual','Your usual classes','usual'],['studio','Is it a class you book?','seg',[['','No'],['va','Virgin Active'],['kh','Khôra']]],['name','Name'],['date','Date','date'],['time','Time','time'],['km','Distance, km'],['weeks','Repeat weekly','seg',[['1','Once'],['4','4 weeks'],['8','8 weeks'],['12','12 weeks']]]],async save(f){
+   const v={...(f.rt&&f.kind==='run'?{rt:f.rt,up:num(f.up),wk:num(f.wk)}:{}),studio:f.kind==='run'?'':f.studio||'',kind:f.kind,name:(f.name||'').trim()||({run:'Run',gym:'Gym session',pilates:'Pilates',other:'Session'})[f.kind],time:f.time||'',km:f.kind==='run'?num(f.km):0,done:!!f.done};
+   if(f.id)await db.doc('plans/'+f.id).set({...v,date:f.date});else for(let i=0;i<+f.weeks;i++)await db.doc('plans/'+uid('p'+i)).set({...v,date:iso(add(day(f.date),7*i))});return f.id?'Session saved':+f.weeks>1?`${f.weeks} sessions added`:'Added to your schedule'},del:'plans'},
+ weigh:{t:()=>'Log weight',f:[['kg','Weight, kg'],['date','Date','date']],async save(f){if(num(f.kg)<30||num(f.kg)>300)fail('Enter your weight in kg.');if(f.date>today())fail('Choose today or an earlier date.');await db.doc('weights/'+f.date).set({date:f.date,kg:num(f.kg)});return'Weight saved'}},
+ rplan:{t:()=>cfg?'Adjust my plan':'Build my plan',f:[['start','Start date','date'],['n','Runs a week','seg',[['3','3'],['4','4']]],['long','Long run day','seg',[['6','Saturday'],['0','Sunday']]],['p5','Recent 5 km time, minutes (optional)']],async save(f){const R=goals.race;if(!R)fail('Add your race first.');if(!okDate(f.start)||f.start<today())fail('Choose a start date from today on.');if(iso(add(day(f.start),27))>R.date)fail('That leaves less than four weeks. Choose an earlier start.');
+   const lo=Math.max(0,...runs.filter(x=>x.date>=iso(add(new Date(),-42))).map(x=>num(x.km))),old=cfg,c={start:f.start,n:f.n,long:f.long,p5:num(f.p5),l0:Math.max(3,half(lo*(rec?.on?.8:1))),ver:uid('').slice(-4)};
+   const was=stored.filter(x=>x.kind==='run'&&!x.done&&!x.gone&&x.date>=f.start);await db.doc('prefs/raceplan').set(c);for(const x of was)await db.doc('plans/'+x.id).delete();location.hash='raceplan';return old?'Plan updated':'Plan ready'}},
+ task:{t:f=>f.id?'Edit task':'Add a task',f:[['name','Task'],['rep','Repeat','seg',[['','Once'],['day','Every day'],['week','Every week']]],['date','Date, or the day it starts','date']],async save(f){const n=(f.name||'').trim();if(!n)fail('Enter the task.');await db.doc('tasks/'+(f.id||uid('t'))).set({name:n.slice(0,200),date:f.date,rep:f.rep||'',doneOn:Array.isArray(f.doneOn)?f.doneOn:[],at:+f.at||Date.now()});return f.id?'Task saved':'Task added'},del:'tasks'},
+ check:{t:()=>'How are you today?',f:[['pain','Pain, 0 is none and 10 is the worst','seg',Array.from({length:11},(_,i)=>[String(i),String(i)])],['walk','Walked 30 minutes comfortably?','seg',[['1','Yes'],['','Not yet']]],['flag','Any leg weakness, numbness, or bladder or bowel trouble?','seg',[['1','Yes'],['0','No']]]],async save(f){if(f.pain===undefined||f.pain==='')fail('Choose a pain number.');if(f.flag!=='1'&&f.flag!=='0')fail('Answer the last question.');const t=today();await db.doc('pain/'+t).set({date:t,pain:+f.pain,walk:f.walk==='1',flag:f.flag==='1'});if(f.flag==='1')location.hash='home';scrollTo(0,0);return f.flag==='1'?'Saved. Please get help now':'Check-in saved'}},
+ gWeight:{t:()=>'Weight goal',k:'weight',f:[['start','Starting weight, kg'],['target','Goal weight, kg'],['by','Goal date','date']],async save(f){const a=num(f.start),b=num(f.target),w=(day(f.by||'2000-01-01')-new Date())/6048e5;if(!a||!b||b>=a)fail('The goal weight needs to be lower than the starting weight.');if(!okDate(f.by)||w<1)fail('Choose a goal date at least a week away.');const now=weights.length?[...weights].sort((x,y)=>x.date.localeCompare(y.date)).at(-1).kg:a;if((now-b)/w>.9)fail(`That's ${((now-b)/w).toFixed(1)} kg a week. Choose a later date, so it's 0.9 kg a week or less.`);await setGoal('weight',{start:a,target:b,by:f.by});return'Goal saved'}},
+ cWeek:{c:1,t:f=>f.id?'Edit goal':'Weekly goal',f:[['name','Goal'],['n','Times a week','scale',Array.from({length:7},(_,i)=>[String(i+1),String(i+1)])],['src','What counts?','pick',Object.entries(SRC)]],async save(f){await putG(f,{kind:'week',n:+f.n,src:f.src,log:f.log||{}});return'Goal saved'}},
+ cNum:{c:1,t:f=>f.id?'Edit goal':'Reach a number',f:[['name','Goal'],['start','Starting at'],['target','Aiming for'],['unit','Unit, such as km, books or rand (optional)','text'],['by','By when (optional)','date']],async save(f){const a=num(f.start),b=num(f.target);if(a===b)fail('The start and the aim need to be different numbers.');await putG(f,{kind:'num',start:a,target:b,unit:(f.unit||'').trim().slice(0,20),by:okDate(f.by)?f.by:'',now:f.now===undefined||f.now===''?a:num(f.now)});return'Goal saved'}},
+ cOnce:{c:1,t:f=>f.id?'Edit goal':'One-off goal',f:[['name','Goal'],['by','By when (optional)','date']],async save(f){await putG(f,{kind:'once',by:okDate(f.by)?f.by:'',done:!!f.done});return'Goal saved'}},
+ cNow:{t:f=>f.name,f:[['now','Where are you now?']],async save(f){if(f.now==='')fail('Enter a number.');await saveG(f.id,{now:num(f.now)});return'Progress saved'}},
+ gRace:{t:()=>'Race goal',k:'race',f:[['name','Race'],['km','Distance, km'],['date','Race date','date'],['up','Total climbing, metres (optional)'],['time','Goal time, minutes (optional)']],async save(f){if(!(f.name||'').trim())fail('Enter the race name.');if(!num(f.km))fail('Enter the distance in km.');if(!okDate(f.date)||f.date<today())fail('Choose a race date from today on.');await setGoal('race',{name:f.name.trim(),km:num(f.km),date:f.date,mins:num(f.time),up:Math.round(num(f.up))});return'Goal saved'}}
+};
+function open(kind,v={}){
+ const F=FORMS[kind];form={kind,v:{date:today(),...v}};mem('draft',form);const f=form.v,canDel=(F.del||F.c)&&f.id||F.k&&goals[F.k];
+ const hide=()=>dlg.querySelectorAll('[data-f]').forEach(e=>{e.hidden=kind==='plan'&&(e.dataset.f==='km'&&f.kind!=='run'||e.dataset.f==='weeks'&&!!f.id||e.dataset.f==='studio'&&f.kind==='run'||e.dataset.f==='usual'&&(!!f.id||f.kind!=='gym'||!usual(f.date).length))});
+ dlg.innerHTML=`<form class="form" novalidate><h2>${F.t(f)}</h2>${F.f.map(([id,l,t,o])=>t==='usual'?`<div data-f="usual"><b style="font-size:15px">${l}</b><div class="usual">${usual(f.date).map(c=>`<button type="button" data-usual="${esc(c.id)}">${esc(c.name)}, ${esc(c.from)}</button>`).join('')}</div></div>`:/seg|scale|pick/.test(t)?`<div data-f="${id}"><b style="font-size:15px">${l}</b><div class="${t==='pick'?'usual':o.length>6?'scale':'seg'}">${o.map(([a,b])=>`<button type="button" data-seg="${id}" data-v="${a}" aria-pressed="${(f[id]??'')===a}">${b}</button>`).join('')}</div></div>`:`<label data-f="${id}">${l}<input id="f-${id}" ${t?`type="${t}"`:/name/.test(id)?'':'inputmode="decimal"'} autocomplete="off" value="${esc(f[id])}"></label>`).join('')}<p class="err" id="err" role="alert"></p><button class="solid" id="save">Save</button>${canDel?`<button type="button" class="line" data-do="remove">${F.del?'Delete':'Remove goal'}</button>`:''}<button type="button" class="line" data-do="close">Cancel</button></form>`;
+ hide();
+ dlg.oninput=e=>{f[e.target.id.slice(2)]=e.target.value;mem('draft',form)};
+ dlg.onclick=e=>{const u=e.target.closest('[data-usual]');if(u){const c=classes().find(x=>x.id===u.dataset.usual);return open('plan',{...f,name:c.name,time:c.from,studio:c.studio==='Virgin Active'?'va':c.studio?'kh':''})}
+  const b=e.target.closest('[data-seg]');if(!b)return;f[b.dataset.seg]=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));mem('draft',form);hide()};
+ dlg.querySelector('form').onsubmit=async e=>{e.preventDefault();const E=$('#err');
+  if(!db)return E.textContent=dbState==='wait'?'Still connecting. Try again in a moment.':'This can\'t be saved in this view. Open the app in Claude.';
+  if(/^[gc][A-Z]/.test(kind)&&!goalsReady)return E.textContent='Your goals are still loading. Try again in a moment.';
+  if('date'in f&&F.f.some(x=>x[0]==='date')&&!okDate(f.date))return E.textContent='Choose a date.';
+  $('#save').disabled=true;try{const m=await F.save(f);close();toast(m)}catch(x){const b=$('#save');if(b)b.disabled=false;if($('#err'))$('#err').textContent=x.say?x.message:'That didn\'t save. Check your connection and try again.'}};
+ if(!dlg.open)dlg.showModal();
+}
+function close(){form=null;mem('draft',null);dlg.oninput=dlg.onclick=null;if(dlg.open)dlg.close()}
+dlg.addEventListener('cancel',()=>{form=null;mem('draft',null)});
+function addSheet(){dlg.oninput=dlg.onclick=null;dlg.innerHTML=`<div class="form"><h2>Add</h2><button class="solid" data-open="plan">Add to my schedule</button><button class="line" data-open="task">Add a task</button><button class="line" data-open="run">Log a completed run</button><button class="line" data-open="weigh">Log weight</button><button class="line" data-do="close">Close</button></div>`;dlg.showModal()}
+function workout(x){const S=stepsOf(x),g=[];for(const q of S){const k=q.n.replace(/ \d+ of \d+$/,''),l=g.at(-1),p=g.at(-2);if(p&&p.k===k&&l.k==='Recover'){p.c++;continue}if(k==='Recover'&&p&&g.at(-1).c>1)continue;g.push({k,c:1,q})}
+ const P=paceFor(x.rt),T=tipOf(x);return`<div class="steps2">${g.map(({k,c,q})=>`<div><b>${c>1?c+' × ':''}${esc(k)}${q.t?', '+(q.t%60?q.t+' sec':q.t/60+' min'):''}</b><span>${esc(q.d)}</span></div>`).join('')}</div>${P&&!/race|hills/.test(x.rt)?`<p style="margin-top:10px">Guide pace: ${P}. Slower on trails is right.</p>`:''}${num(x.up)?`<p style="margin-top:6px">Aim for about ${num(x.up)} m of climbing.</p>`:''}${T?`<p class="soft" style="margin-top:6px">${esc(T)}</p>`:''}`}
+function planSheet(x){const m=mon(day(x.date)),near=x.kind==='run'?[]:items().filter(c=>!c.plan&&c.studio!==undefined&&c.date===x.date&&!c.pl);dlg.oninput=dlg.onclick=null;
+ dlg.innerHTML=`<div class="form"><div><h2>${esc(x.name)}</h2><p class="soft">${show(day(x.date),{weekday:'long',day:'numeric',month:'long'})}${x.time?', '+esc(x.time):''}${num(x.km)?', '+km(num(x.km)):''}</p>${x.studio?`<p style="margin-top:8px">${x.studio==='va'&&x.date>=today()?(today()>=opens(x)?'Booking is open now. ':`Booking opens ${show(day(opens(x)),{weekday:'long',day:'numeric',month:'long'})}. `):''}When the booking reaches your calendar, it replaces this plan.</p>`:''}${x.kind==='run'?workout(x):''}</div>${x.kind==='run'&&!x.done&&x.date<=today()?`<button class="solid" data-guide="${esc(x.id)}">Start guided run</button>`:''}${near.map(c=>`<button class="solid" data-same="${esc(x.id)}">It's the ${esc(c.from)} ${esc(c.name)} I booked</button>`).slice(0,1).join('')}${[['Move to',0],['Or next week',7]].map(([t,o])=>`<div><b style="font-size:15px">${t}</b><div class="move">${Array.from({length:7},(_,i)=>{const d=add(m,i+o);return`<button data-move="${esc(x.id)}" data-to="${iso(d)}" aria-pressed="${iso(d)===x.date}">${show(d,{weekday:'short'})}<b>${d.getDate()}</b></button>`}).join('')}</div></div>`).join('')}${x.done||x.date>today()?'':`<button class="${x.kind==='run'?'line':'solid'}" data-done="${esc(x.id)}">${x.kind==='run'?'Already ran it, log it':'Mark as done'}</button>`}<button class="line" data-editplan="${esc(x.id)}">Edit or delete</button><button class="line" data-do="close">Close</button></div>`;dlg.showModal()}
+const strip=({id,...v})=>v;
+
+function lineChart(P,target,col){ // P: [{date,v}]
+ const w=Math.min(600,innerWidth-40),all=P.map(p=>p.v).concat(target),lo=Math.min(...all),hi=Math.max(...all),y=v=>hi===lo?70:118-(v-lo)/(hi-lo)*92,t0=+day(P[0].date),t1=+day(P.at(-1).date),x=p=>t1===t0?w/2:18+(day(p.date)-t0)/(t1-t0)*(w-36);
+ return`<svg viewBox="0 0 ${w} 150" role="img" aria-label="From ${P[0].v} to ${P.at(-1).v}, goal ${target}"><line x1="0" x2="${w}" y1="${y(target)}" y2="${y(target)}" stroke="var(--soft)" stroke-dasharray="5 5"/><text x="0" y="${y(target)+17}">Goal ${target}</text><polyline fill="none" stroke="${col}" stroke-width="3" points="${P.map(p=>x(p)+','+y(p.v)).join(' ')}"/>${P.map(p=>`<circle cx="${x(p)}" cy="${y(p.v)}" r="4" fill="${col}"/>`).join('')}<text class="v" text-anchor="end" x="${w}" y="${y(P.at(-1).v)-10}">${P.at(-1).v}</text></svg>`}
+const track=(p,c)=>`<div class="track"><i class="${c}" style="width:${Math.max(0,Math.min(100,p))}%"></i></div>`;
+const r1=n=>Math.round(n*10)/10;
+const doneIn=(a,b)=>between(a,b).filter(isDone).length;
+function goalsView(){
+ const g=goals,t=today(),m=mon(new Date()),none=!g.weight&&!g.race&&!mine().length;
+ const head=(title,k)=>`<header><h2>${title}</h2><button data-goal="${k}">Edit</button></header>`;
+ let race='',wt='';
+ if(g.race){const R=g.race,days=Math.round((day(R.date)-day(t))/864e5),rec=runs.filter(r=>r.date>=iso(add(new Date(),-42))),long=Math.max(0,...rec.map(r=>num(r.km))),avg=runs.filter(r=>r.date>=iso(add(m,-28))&&r.date<iso(m)).reduce((a,r)=>a+num(r.km),0)/4;
+  race=`<section class="card goal">${head(esc(R.name),'gRace')}<p class="big">${days<0?'Race done':days===0?'Race day':days<14?plural(days,'day')+' to go':Math.floor(days/7)+' weeks to go'}</p><p class="soft">${km(R.km)}, ${show(day(R.date),{day:'numeric',month:'long',year:'numeric'})}${R.mins?`, aiming for ${R.mins} min (${pace(R)})`:''}</p>${track(long/R.km*100,'run')}<p>Longest recent run is ${km(long)} of ${km(R.km)}. You average ${km(avg)} a week.${R.up?` Most climbing in one run is ${Math.max(0,...rec.map(r=>num(r.up)))} m of ${R.up} m.`:''}</p><a class="line" href="#running">Open your run plan</a></section>`}
+ const W0=iso(m),when=d=>d?` by ${show(day(d),{day:'numeric',month:'long',...(day(d).getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})})}`:'';
+ const card=G=>{const ed=`<header><h2>${esc(G.name)}</h2><button data-editgoal="${esc(G.id)}" aria-label="Edit ${esc(G.name)}">Edit</button></header>`;
+  if(G.kind==='week'){if(G.src==='all'&&rec?.on)return`<section class="card goal">${ed}<p style="margin-top:8px">Paused while you recover.</p></section>`;
+   const V=Array.from({length:8},(_,i)=>wkN(G,iso(add(m,-7*(7-i))))),n=V[7];let st=n>=G.n?1:0;for(let i=6;i>=0&&V[i]>=G.n;i--)st++;
+   return`<section class="card goal">${ed}<p class="big">${n} of ${G.n}<small>this week</small></p>${track(n/G.n*100,'run')}<div class="wk" role="img" aria-label="Last eight weeks: ${V.join(', ')}">${V.map(x=>`<span class="${x>=G.n?'hit':''}">${x}</span>`).join('')}</div><p class="soft" style="font-size:15px;margin-top:8px">${st>1?`${st} weeks in a row. `:''}${G.src==='me'?'Last eight weeks.':`Counts ${G.src==='all'?'every session':G.src==='gym'?'gym sessions':G.src==='run'?'runs':'Pilates'} you tick off.`}</p>${G.src==='me'?`<button class="line" data-plus="${esc(G.id)}">Add one</button>`:''}</section>`}
+  if(G.kind==='num'){const d=pctG(G),ok=d>=100;return`<section class="card goal">${ed}<p class="big">${r1(num(G.now))}<small>of ${r1(num(G.target))} ${esc(G.unit)}</small></p>${track(d,'run')}<p class="soft">${ok?'You made it.':`${r1(Math.abs(num(G.target)-num(G.now)))} ${esc(G.unit)} to go${when(G.by)}`}</p><button class="line" data-now="${esc(G.id)}">Update progress</button></section>`}
+  return`<section class="card goal">${ed}<div class="rx" style="margin-top:6px"><p class="soft">${G.done?'Done':G.by?'Finish'+when(G.by):'No deadline'}</p><button class="tick" data-once="${esc(G.id)}" aria-pressed="${!!G.done}" aria-label="${esc(G.name)}, ${G.done?'done':'not done'}"><span>${ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>')}</span></button></div></section>`};
+ if(g.weight){const G=g.weight,P=[...weights].sort((a,b)=>a.date.localeCompare(b.date)).slice(-40).map(w=>({date:w.date,v:num(w.kg)})),now=P.at(-1)?.v||G.start,left=now-G.target,w=(day(G.by)-new Date())/6048e5;
+  wt=`<section class="card goal">${head('Weight','gWeight')}<p class="big">${r1(now)}<small>kg</small></p>${track((G.start-now)/(G.start-G.target)*100,'run')}<p>${left<=0?'You\'ve reached your goal.':`${r1(left)} kg to go by ${show(day(G.by),{day:'numeric',month:'long'})}${w>1&&left/w<=.9?`, about ${(left/w).toFixed(1)} kg a week`:w>1?'. A later date would make this steadier':'. Pick a new date when you\'re ready'}.`}</p>${P.length>1?lineChart(P,G.target,'var(--ink)'):''}<button class="line" data-open="weigh">Log weight</button></section>`}
+ const any=race+wt+[...mine()].sort((a,b)=>!!a.done-!!b.done).map(card).join(''),rest=`<button class="solid" data-do="addgoal">Add goal</button>`;
+ app.innerHTML=`<header class="top"><div class="wrap"><div class="step"><h1>${none?'What are you working towards?':'Goals'}</h1><div><a href="#setup" aria-label="Settings" style="width:44px;height:44px;border-radius:50%;background:var(--fill);display:grid;place-items:center;color:inherit">${ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>')}</a></div></div><p>${none?'Add as many or as few as you like.':'Add, change or remove goals any time.'}</p></div></header><main class="wrap">${dbState==='off'?'<div class="note"><h2>Goals can\'t be saved in this view</h2><p style="margin-top:6px">Open the app in Claude while signed in.</p></div>':!goalsReady?'<p class="none">Getting your goals</p>':`<a class="card cardlink" href="#review" style="display:flex;justify-content:space-between;align-items:center;font-weight:650;font-size:18px">Weekly review<span style="width:20px;height:20px">${ic(IC.next)}</span></a>`+any+rest}</main>`+nav('goals');
+}
+// Guided run: everything is worked out from clock times, so it stays right if the phone locks or the page reloads
+let G=mem('guide'),gi=null,wl=null,ac=null;
+const gNow=()=>G.pausedAt||Date.now();
+function gPos(){let e=(gNow()-G.t0)/1000,i=G.i;while(i<G.steps.length&&G.steps[i].t&&e>=G.steps[i].t){e-=G.steps[i].t;i++}return{i,e}}
+function beep(n){try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();for(let k=0;k<n;k++){const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=880;o.connect(v);v.connect(ac.destination);const t=ac.currentTime+k*.28;v.gain.setValueAtTime(.35,t);v.gain.exponentialRampToValueAtTime(.001,t+.2);o.start(t);o.stop(t+.22)}}catch{}}
+function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}try{navigator.vibrate?.([200,100,200])}catch{}}
+async function awake(){try{wl=await navigator.wakeLock?.request('screen')}catch{}}
+function startGuide(x){const n=Date.now();G={id:x.id,name:x.name,steps:stepsOf(x),i:0,t0:n,begun:n,paused:0,pausedAt:0};mem('guide',G);close();beep(1);say(`${G.steps[0].n}. ${G.steps[0].d}`);awake();location.hash='guide'}
+function gTick(){
+ if(!G||location.hash!=='#guide'){clearInterval(gi);gi=null;return}
+ const{i,e}=gPos();
+ if(i>=G.steps.length)return endGuide();
+ if(i!==G.i){G.t0=gNow()-e*1000;G.i=i;mem('guide',G);beep(2);say(`${G.steps[i].n}. ${G.steps[i].d}`);return guideView()}
+ const q=G.steps[i];$('#gc').textContent=clock(Math.max(0,q.t?Math.ceil(q.t-e):Math.floor(e)))}
+function guideView(){
+ if(!G){location.hash='running';return}
+ const{i}=gPos(),q=G.steps[Math.min(i,G.steps.length-1)],nx=G.steps[i+1];
+ app.innerHTML=`<main class="guide${/^(Uphill|Tempo|Fast)/.test(q.n)?' work':''}" style="display:flex"><div class="cap">${esc(G.name)}, step ${Math.min(i+1,G.steps.length)} of ${G.steps.length}</div><div class="clock" id="gc" role="timer"></div><h1>${esc(q.n)}</h1><p>${esc(q.d)}</p><p style="opacity:.8;font-size:16px">${nx?'Then: '+esc(nx.n):'Last step'}</p><div class="btns"><button class="line" data-do="gpause">${G.pausedAt?'Resume':'Pause'}</button><button class="solid" data-do="gnext">${nx?'Next step':'Finish'}</button><button class="line" style="grid-column:1/-1" data-do="gend">End run</button></div></main>`;
+ if(!gi)gi=setInterval(gTick,250);gTick()}
+function endGuide(){const g=G,x=plans.find(p=>p.id===g.id),m=Math.max(1,Math.round((gNow()-g.begun-g.paused)/60000));G=null;mem('guide',null);clearInterval(gi);gi=null;try{wl?.release();speechSynthesis.cancel()}catch{}wl=null;location.hash='running';
+ setTimeout(()=>open('run',{...(x?{planId:x.id}:{}),km:x?.km?String(x.km):'',mins:String(m),up:'',feel:'',date:today()}),60)}
+function classSheet(c){
+ dlg.oninput=dlg.onclick=null;dlg.innerHTML=`<div class="form"><div><h2>${esc(c.name)}</h2><p style="margin-top:6px">${show(day(c.date),{weekday:'long',day:'numeric',month:'long'})}, ${esc(c.from)}${c.to?' to '+esc(c.to):''}</p><p class="soft">${esc(c.loc||c.studio)}</p>${c.hold?'<p style="margin-top:10px">Your calendar shows this as a hold, so check that the spot is confirmed.</p>':''}${c.date>=today()?'<p class="soft" style="margin-top:10px">To move it, change the booking with the studio. Your schedule follows your calendar.</p>':''}${c.note?`<p style="margin-top:10px">${esc(c.note)}</p>`:''}</div>${c.url?`<a class="solid" style="display:grid;place-items:center;text-decoration:none" target="_blank" rel="noopener" href="${esc(c.url)}">Open in Virgin Active</a>`:''}${c.cal?`<a class="line" target="_blank" rel="noopener" href="${esc(c.cal)}">Open in Google Calendar</a>`:''}${c.date<=today()?`<button class="line" data-clsdone="${esc(c.id)}">${isDone(c)?'Mark as not done':'Mark as done'}</button>`:''}<button class="line" data-hide="${esc(c.id)}">Remove from my schedule</button><button class="line" data-do="close">Close</button></div>`;dlg.showModal();
+}
+const saveMain=async(ch,msg,undo)=>{const o={hidden,ticks};if(!mainReady)return toast('Still loading. Try again in a moment.');({hidden,ticks}={...o,...ch});render();try{await db.doc('prefs/main').set({hidden,ticks});if(msg)toast(msg,'Undo',()=>saveMain(undo||o))}catch{({hidden,ticks}=o);render();toast('That didn\'t save. Try again in a moment.')}};
+const getC=id=>items().find(x=>x.id===id&&!x.plan&&x.studio!==undefined);
+const setTick=async(x,on)=>{const k=ckey(x);if(!on&&x.pl?.done)await db.doc('plans/'+x.pl.id).set({...strip(x.pl),done:false});return saveMain({ticks:on?[...ticks.filter(t=>t!==k),k]:ticks.filter(t=>t!==k)})};
+// ticking a planned run logs it at the planned distance; unticking puts the plan back
+async function tick(k,id){try{
+ if(k==='cls'){const c=getC(id);return setTick(c,!isDone(c))}
+ if(k==='plan'){const x=plans.find(p=>p.id===id);if(x.kind!=='run')return await db.doc('plans/'+id).set({...strip(x),done:!x.done});
+  if(!num(x.km))return open('run',{planId:id,date:x.date,km:''});
+  const rid='r'+id;await db.doc('runs/'+rid).set({date:x.date,km:num(x.km),mins:0,up:num(x.up),feel:'',source:'plan',origin:{...strip(x),pid:id}});await dropPlan(x);
+  return toast(`${km(num(x.km))} logged`,'Edit',()=>open('run',S(runs.find(q=>q.id===rid))))}
+ const q=runs.find(x=>x.id===id);if(!q.origin)return open('run',S(q));
+ {const{pid,...o}=q.origin;await db.doc('plans/'+(pid||id.replace(/^r/,''))).set({...o,done:false})};await db.doc('runs/'+id).delete()
+}catch{toast('That didn\'t save. Try again in a moment.')}}
+const move=n=>{const h=location.hash;if(h==='#month'){anchor=new Date(anchor.getFullYear(),anchor.getMonth()+n,1);const t=new Date();sel=iso(t.getMonth()===anchor.getMonth()&&t.getFullYear()===anchor.getFullYear()?t:anchor)}else anchor=add(mon(anchor),7*n);openDay=null;app.dataset.k='';sync();render()};
+const setRec=v=>db?db.doc('prefs/recovery').set(v).catch(()=>toast('That didn\'t save. Try again.')):toast('Still connecting. Try again in a moment.');
+const ALL=()=>({app:'training-log',v:1,docs:[...runs.map(x=>['runs/'+x.id,strip(x)]),...stored.map(x=>['plans/'+x.id,strip(x)]),...weights.map(x=>['weights/'+x.id,strip(x)]),...lifts.map(x=>['lifts/'+x.id,strip(x)]),...tasks.map(x=>['tasks/'+x.id,strip(x)]),...reviews.map(x=>['reviews/'+x.id,strip(x)]),...pain.map(x=>['pain/'+x.id,strip(x)]),['prefs/goals',goals],['prefs/main',{hidden,ticks}],...(rec?[['prefs/recovery',rec]]:[]),...(cfg?[['prefs/raceplan',cfg]]:[])]});
+const acts={gotoday(){anchor=new Date();openDay=today();app.dataset.k=''},addgoal(){dlg.oninput=dlg.onclick=null;const o=(a,t,d)=>`<button class="it" style="grid-template-columns:minmax(0,1fr) 18px;align-items:center;border-top:1px solid var(--line)" ${a}><div><b>${t}</b><span>${d}</span></div>${ic(IC.next)}</button>`;
+  dlg.innerHTML=`<div class="form"><h2>Add goal</h2><div>${o('data-open="cWeek"','Something weekly','Gym twice a week, stretch every day')}${o('data-open="cNum"','Reach a number','Read 12 books, save for a trip, swim 50 lengths')}${o('data-open="cOnce"','Do something once','Enter a race, try a new class')}${goals.race?'':o('data-goal="gRace"','Race','Countdown and a full run plan')}${goals.weight?'':o('data-goal="gWeight"','Weight','Track towards a goal weight')}</div><button class="line" data-do="close">Close</button></div>`;dlg.showModal()},gpause(){if(G.pausedAt){const d=Date.now()-G.pausedAt;G.t0+=d;G.paused+=d;G.pausedAt=0;awake()}else{const p=gPos();G.t0=Date.now()-p.e*1000;G.i=p.i;G.pausedAt=Date.now()}mem('guide',G);guideView()},
+ gnext(){const{i}=gPos();if(i+1>=G.steps.length)return endGuide();G.i=i+1;G.t0=gNow();mem('guide',G);beep(1);say(`${G.steps[G.i].n}. ${G.steps[G.i].d}`);guideView()},gend(){endGuide()},
+ makeplan(){const n=mon(add(new Date(),7));open('rplan',{start:cfg&&cfg.start>today()?cfg.start:iso(rec?.on?mon(add(new Date(),31)):n),n:cfg?.n||'3',long:cfg?.long||'6',p5:cfg?.p5||''})},async donereview(){const a=revWeek(),n=$('#rnote').value.trim().slice(0,500);if(!db)return toast('Still connecting. Try again in a moment.');try{await db.doc('reviews/'+a).set({date:a,note:n,done:true});mem('rnote',null);location.hash='home';toast('Review saved')}catch{toast('That didn\'t save. Try again in a moment.')}},
+ async copyweek(){const l=nextFrom(revWeek()),ids=[];try{for(const x of l){const i=uid('p'+ids.length);await db.doc('plans/'+i).set(x);ids.push(i)}toast(`${plural(ids.length,'session')} added to next week`,'Undo',()=>ids.forEach(i=>db.doc('plans/'+i).delete()))}catch{toast('Some sessions didn\'t save. Try again.')}},tickweek(){const m=mon(anchor),l=between(iso(m),iso(add(m,6))).filter(x=>x.type!=='run'||!x.plan).filter(x=>!x.plan&&!x.hold&&!isDone(x)).map(ckey);saveMain({ticks:[...ticks,...l]},`${plural(l.length,'class')} ticked off`)},startrec(){const k=rec?.off&&rec.off>=iso(add(new Date(),-14));setRec(k?{on:true,since:rec.since,checked:!!rec.checked}:{on:true,since:today(),checked:false}).then?.(()=>toast('Recovery mode is on'))},endrec(){const o=rec;setRec({...rec,on:false,off:today()}).then?.(()=>toast('Recovery mode is off','Undo',()=>setRec(o)))},checked(){const o=rec;setRec({...rec,checked:true}).then?.(()=>toast('Noted','Undo',()=>setRec(o)))},
+ async push(){if(cfg)try{await db.doc('prefs/raceplan').set({...cfg,start:iso(add(day(cfg.start),7)),ver:uid('').slice(-4)})}catch{return toast('That didn\'t save. Try again.')}
+  const l=stored.filter(x=>!x.gone&&!x.rt).filter(x=>x.kind==='run'&&!x.done&&x.date>=iso(add(new Date(),-7)));try{for(const x of l)await db.doc('plans/'+x.id).set({...strip(x),date:iso(add(day(x.date),7))});toast('Your runs moved back a week')}catch{toast('Some runs didn\'t move. Try again.')}},
+ async copyall(){if(dbState!=='ok')return toast('Your data is still loading. Try again in a moment.');try{await navigator.clipboard.writeText(JSON.stringify(ALL()));toast('Copied')}catch{toast('Copying is blocked here.')}},
+ async pasteall(){let d;try{d=JSON.parse($('#paste').value)}catch{}const ok=d?.app==='training-log'&&Array.isArray(d.docs)&&d.docs.every(x=>Array.isArray(x)&&/^(runs|plans|weights|lifts|pain|tasks|reviews|prefs)\/[\w-]+$/.test(x[0])&&x[1]&&typeof x[1]==='object');if(!ok)return $('#perr').textContent='That isn\'t training log data. Copy it again and paste the whole thing.';for(const[p,v]of d.docs)await db.doc(p).set(v);location.hash='home';toast('Your data is in')},
+ async savecal(){const u=$('#callink').value.trim();if(!/^https:\/\/calendar\.google\.com\/calendar\/ical\/\S+\.ics$/.test(u))return $('#err').textContent='That doesn\'t look right. It starts with https://calendar.google.com/calendar/ical/ and ends in .ics.';$('#err').textContent='';try{await window.TL_LOCAL.connect(u);store.clear();cal='wait';sync(true);location.hash='home';toast('Calendar connected')}catch(e){$('#err').textContent=e.message}},
+ dropcal(){window.TL_LOCAL.disconnect();store.clear();mem('classes',[]);cal='connect';setup();toast('Calendar disconnected')},prev:()=>move(-1),next:()=>move(1),today(){anchor=new Date();openDay=null;app.dataset.k='';sel=iso(anchor);sync();render()},add:addSheet,retry(){cal='wait';render();sync(true)},close,gosetup(){location.hash='setup'},
+ async remove(){const{kind,v}=form,F=FORMS[kind];try{
+  if(F.del){const o=({runs,plans,tasks})[F.del].find(x=>x.id===v.id);F.del==='plans'?await dropPlan(o):await db.doc(F.del+'/'+v.id).delete();close();toast('Deleted','Undo',()=>db.doc(F.del+'/'+o.id).set(strip(o)).catch(()=>toast('That couldn\'t be restored.')))}
+  else{const old=goals;await setGoal(F.c?'custom':F.k,F.c?mine().filter(x=>x.id!==v.id):null);close();toast('Goal removed','Undo',()=>db.doc('prefs/goals').set(JSON.parse(JSON.stringify(old))))}
+ }catch{$('#err').textContent='That didn\'t work. Check your connection and try again.'}}};
+const S=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v==='number'?(v?String(v):''):v]));
+const savePlan=async(x,ch,msg)=>{const o=strip(x);close();try{await db.doc('plans/'+x.id).set({...o,...ch});toast(msg,'Undo',()=>db.doc('plans/'+x.id).set(o).catch(()=>{}))}catch{toast('That didn\'t save. Try again in a moment.')}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-editgoal],[data-plus],[data-now],[data-once],[data-guide],[data-week],[data-band],[data-task],[data-edittask],[data-same],[data-tick],[data-addday],[data-clsdone],[data-do],[data-jump],[data-run],[data-cls],[data-day],[data-hide],[data-plan],[data-open],[data-goal],[data-lift],[data-move],[data-done],[data-editplan]');if(!b)return;const d=b.dataset;
+ if(d.do)acts[d.do]();else if(d.editgoal){const x=mine().find(q=>q.id===d.editgoal);open({week:'cWeek',num:'cNum',once:'cOnce'}[x.kind],{...x,n:String(x.n||''),start:String(x.start??''),target:String(x.target??''),now:String(x.now??'')})}
+ else if(d.now){const x=mine().find(q=>q.id===d.now);open('cNow',{id:x.id,name:x.name,now:String(x.now??'')})}
+ else if(d.plus||d.once){const x=mine().find(q=>q.id===(d.plus||d.once)),w=iso(mon(new Date())),old=JSON.parse(JSON.stringify(goals));saveG(x.id,d.plus?{log:{...x.log,[w]:num(x.log?.[w])+1}}:{done:!x.done}).then(()=>{if(d.plus||!x.done)toast(d.plus?'Added':'Done, well earned','Undo',()=>db.doc('prefs/goals').set(old))},()=>toast('That didn\'t save. Try again in a moment.'))}
+ else if(d.guide)startGuide(plans.find(x=>x.id===d.guide));
+ else if(d.week){anchor=day(d.week);openDay=null;sync();location.hash='week'}
+ else if(d.band){openDay=d.band;mem('tnew','');app.dataset.k='';render()}
+ else if(d.task){const x=tasks.find(q=>q.id===d.task),on=taskDone(x,d.on);db?.doc('tasks/'+x.id).set({...strip(x),doneOn:on?(x.rep?x.doneOn.filter(q=>q!==d.on):[]):[...x.doneOn,d.on]}).catch(()=>toast('That didn\'t save. Try again in a moment.'))}
+ else if(d.edittask)open('task',S(tasks.find(q=>q.id===d.edittask)));
+ else if(d.jump)$('#d-'+d.jump).scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});else if(d.run){const r=runs.find(x=>x.id===d.run);open('run',S(r))}
+ else if(d.plan)planSheet(plans.find(x=>x.id===d.plan));
+ else if(d.move){const x=plans.find(p=>p.id===d.move);if(d.to===x.date)return close();savePlan(x,{date:d.to},`Moved to ${show(day(d.to),{weekday:'long',day:'numeric',month:'short'})}`)}
+ else if(d.done){const x=plans.find(p=>p.id===d.done);x.kind==='run'?open('run',{planId:x.id,km:x.km?String(x.km):'',date:x.date>today()?today():x.date}):savePlan(x,{done:true},'Marked as done')}
+ else if(d.editplan)open('plan',S(plans.find(x=>x.id===d.editplan)));
+ else if(d.open)open(d.open,d.open==='plan'?{kind:'run',weeks:'1',date:location.hash==='#month'?sel:today()}:d.open==='cWeek'?{n:'3',src:'me'}:{});
+ else if(d.goal){const k=FORMS[d.goal].k,v=k&&goals[k]?S(goals[k]):{};if(k==='race'){if(goals.race)v.time=v.mins;else v.date=''}if(k==='weight'&&!v.start&&weights.length)v.start=String([...weights].sort((a,b)=>a.date.localeCompare(b.date)).at(-1).kg);open(d.goal,v)}
+ else if(d.cls)classSheet(getC(d.cls));
+ else if(d.day){sel=d.day;render()}
+ else if(d.hide){close();saveMain({hidden:[...hidden,d.hide]},'Class removed')}
+ else if(d.tick)tick(d.k,d.tick);
+ else if(d.same){const x=plans.find(p=>p.id===d.same),o=strip(x);close();dropPlan(x).then(()=>toast('Duplicate removed','Undo',()=>db.doc('plans/'+x.id).set(o)),()=>toast('That didn\'t save. Try again in a moment.'))}
+ else if(d.addday)open('plan',{kind:'run',weeks:'1',date:d.addday});
+ else if(d.clsdone){const c=getC(d.clsdone);close();setTick(c,!isDone(c))}});
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(G&&!G.pausedAt&&location.hash==='#guide')awake();render()}});
+if(G)location.hash='guide';render();if(form?.kind&&FORMS[form.kind])open(form.kind,form.v);else form=null;
+const use=n=>self.claude?.use?Promise.resolve(self.claude.use(n)).catch(()=>null):Promise.resolve(null);
+use('mcp').then(m=>{mcp=m;if(m)sync();else{cal='off';render()}});
+use('db').then(d=>{db=d;if(!d){dbState='off';return render()}
+ d.collection('runs').onSnapshot(s=>{runs=s.docs.map(x=>({...x.data(),id:x.id})).filter(r=>/^\d{4}-\d\d-\d\d$/.test(r.date));dbState='ok';render()},()=>{dbState='off';render()});
+ const ok=x=>/^\d{4}-\d\d-\d\d$/.test(x.date),sub=(n,f)=>d.collection(n).onSnapshot(s=>{f(s.docs.map(x=>({...x.data(),id:x.id})).filter(ok));render()},()=>{});
+ sub('plans',v=>{stored=v;rebuild()});d.doc('prefs/raceplan').onSnapshot(s=>{cfg=s.exists?s.data():null;rebuild();render()},()=>{});sub('pain',v=>pain=v);sub('reviews',v=>reviews=v);sub('tasks',v=>tasks=v.filter(x=>x.name).map(x=>({...x,doneOn:Array.isArray(x.doneOn)?x.doneOn:[]})));d.doc('prefs/recovery').onSnapshot(s=>{rec=s.exists?s.data():null;render()},()=>{});sub('weights',v=>weights=v);sub('lifts',v=>lifts=v.filter(x=>x.name));
+ d.doc('prefs/goals').onSnapshot(s=>{goals=s.exists?s.data():{};rebuild();if(!s.metadata?.fromCache)goalsReady=true;render()},()=>{});
+ d.doc('prefs/main').onSnapshot(s=>{const v=s.exists?s.data():{};hidden=Array.isArray(v.hidden)?[...v.hidden]:[];ticks=Array.isArray(v.ticks)?[...v.ticks]:[];if(!s.metadata?.fromCache)mainReady=true;render()},()=>{})});
+}
+</script>
+</body>
+</html>
