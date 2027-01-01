@@ -61,6 +61,7 @@ main{padding-block:2px calc(env(safe-area-inset-bottom) + 130px);display:grid;ga
 .usual [aria-pressed=true]{background:var(--ink);color:#fff}
 .kit{display:block;width:calc(100% - 34px);margin:0 0 8px 34px;min-height:44px;padding:10px 14px;border-radius:14px;background:var(--fill);font-size:15px;text-align:left;line-height:1.35;overflow-wrap:anywhere}.addkit{width:100%;text-align:left}
 .shoe{display:block;width:100%;text-align:left;padding:12px 0 6px;font-size:15px}.shoe>span{display:block}.shoe>span:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:10px;overflow-wrap:anywhere}.shoe b{font-size:18px}.shoe>span:first-child span{white-space:nowrap}.shoe .track{margin:10px 0}.shoe .warn{color:var(--hotink);font-weight:600}.shoe+.shoe{border-top:1px solid var(--line)}
+dialog:focus,dialog:focus-visible{outline:none}
 .g75{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:14px}.g75 button{aspect-ratio:1;min-height:0;min-width:0;padding:0;border-radius:50%;font-size:13px;font-weight:600;display:grid;place-items:center;font-variant-numeric:tabular-nums}.g75 button:disabled{color:var(--soft);opacity:1;font-weight:450}.g75 .past{background:var(--fill)}.g75 .part{background:#c3c0bc}.g75 .full{background:var(--ink);color:#fff}.g75 [aria-current]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--hot)}
 .usual{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.usual button{background:var(--fill);border-radius:22px;padding:4px 14px;font-size:15px;font-weight:550;text-align:left}
 .rx{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
@@ -99,7 +100,7 @@ dialog{border:0;padding:24px 20px calc(env(safe-area-inset-bottom) + 20px);width
 .toast{position:fixed;left:50%;translate:-50% 0;bottom:calc(max(10px,env(safe-area-inset-bottom) - 16px) + 102px);background:var(--ink);color:#fff;border-radius:26px;padding:4px 20px;display:flex;align-items:center;gap:14px;z-index:9;width:max-content;max-width:calc(100vw - 32px);min-height:50px}.toast button{font-weight:700;text-decoration:underline}
 </style>
 <script src="local.js"></script>
-<div id="app"></div><dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<div id="app"></div><dialog id="dlg" tabindex="-1"></dialog><div id="toast" role="status"></div>
 <script>
 {
 const $=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg');
@@ -425,6 +426,8 @@ function open(kind,v={}){
  if(!dlg.open)dlg.showModal();
 }
 function close(){form=null;mem('draft',null);dlg.oninput=dlg.onclick=null;if(dlg.open)dlg.close()}
+// opening a sheet selects the sheet itself, not its first button, so no outline shows until a keyboard is used
+{const show=dlg.showModal.bind(dlg);dlg.showModal=()=>{show();if(!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName))dlg.focus({preventScroll:true})}}
 dlg.addEventListener('cancel',()=>{form=null;mem('draft',null)});
 function addSheet(){dlg.oninput=dlg.onclick=null;dlg.innerHTML=`<div class="form"><h2>Add</h2><button class="solid" data-open="plan">Add to my schedule</button>${soft?.on?'<button class="line" data-open="sItem">Add a 75 Soft habit</button>':''}<button class="line" data-open="run">Log a completed run</button><button class="line" data-open="weigh">Log weight</button><button class="line" data-do="close">Close</button></div>`;dlg.showModal()}
 function workout(x){const S=stepsOf(x),g=[];for(const q of S){const k=q.n.replace(/ \d+ of \d+$/,''),l=g.at(-1),p=g.at(-2);if(p&&p.k===k&&l.k==='Recover'){p.c++;continue}if(k==='Recover'&&p&&g.at(-1).c>1)continue;g.push({k,c:1,q})}
